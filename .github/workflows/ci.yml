@@ -27,3 +27,6 @@ jobs:
           python-version: "3.13"
       - name: Compare core queries with GNUTranslations
         run: python scripts/oracle_diff.py --check --target ${{ matrix.target }}
+      - name: Compare native and wasm-gc output bytes
+        if: matrix.target == 'native'
+        run: python scripts/compare_targets.py
