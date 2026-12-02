@@ -1,0 +1,102 @@
+import {
+  "moongettext",
+} for "test"
+
+rule(
+  name: "embed-fr-le",
+  command: ":embed --binary --name fr_le -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-fr-le",
+  input: "mo/fr_le.mo",
+  output: "fr_le_generated_test.mbt",
+)
+
+rule(
+  name: "embed-fr-be",
+  command: ":embed --binary --name fr_be -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-fr-be",
+  input: "mo/fr_be.mo",
+  output: "fr_be_generated_test.mbt",
+)
+
+rule(
+  name: "embed-fr-nohash",
+  command: ":embed --binary --name fr_nohash -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-fr-nohash",
+  input: "mo/fr_nohash.mo",
+  output: "fr_nohash_generated_test.mbt",
+)
+
+rule(
+  name: "embed-en-le",
+  command: ":embed --binary --name en_le -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-en-le",
+  input: "mo/en_le.mo",
+  output: "en_le_generated_test.mbt",
+)
+
+rule(
+  name: "embed-zh-be",
+  command: ":embed --binary --name zh_be -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-zh-be",
+  input: "mo/zh_be.mo",
+  output: "zh_be_generated_test.mbt",
+)
+
+rule(
+  name: "embed-ru-le",
+  command: ":embed --binary --name ru_le -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-ru-le",
+  input: "mo/ru_le.mo",
+  output: "ru_le_generated_test.mbt",
+)
+
+rule(
+  name: "embed-pl-nohash",
+  command: ":embed --binary --name pl_nohash -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-pl-nohash",
+  input: "mo/pl_nohash.mo",
+  output: "pl_nohash_generated_test.mbt",
+)
+
+rule(
+  name: "embed-explicit-empty-le",
+  command: ":embed --binary --name explicit_empty_le -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-explicit-empty-le",
+  input: "malformed/explicit_empty_le.mo",
+  output: "explicit_empty_le_generated_test.mbt",
+)
+
+rule(
+  name: "embed-explicit-empty-be",
+  command: ":embed --binary --name explicit_empty_be -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-explicit-empty-be",
+  input: "malformed/explicit_empty_be.mo",
+  output: "explicit_empty_be_generated_test.mbt",
+)

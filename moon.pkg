@@ -1,1 +1,9 @@
-// Root library package. No external dependencies.
+import {
+  "moongettext/mo",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"
