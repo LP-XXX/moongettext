@@ -69,3 +69,17 @@ test "the same compiled template reads the active catalog on every render" {
   active.val = @moongettext.Catalog::from_bytes(zh)
   assert_eq(tpl.render_values({}), "灯笼就绪 🏮")
 }
+
+///|
+test "signed callback bounds are checked before converting counts to UInt64" {
+  let translate = @moonpug.make_translator(@moongettext.Catalog::from_bytes(fr))
+  for ctx in [None, Some("inventory")] {
+    assert_eq(translate("lamp", ctx, Some(-2147483648)), None)
+    assert_eq(translate("lamp", ctx, Some(-1)), None)
+  }
+  assert_eq(translate("lamp", None, Some(0)), Some("lanterne"))
+  assert_eq(
+    translate("lamp", Some("inventory"), Some(2147483647)),
+    Some("🏮 lanternes"),
+  )
+}

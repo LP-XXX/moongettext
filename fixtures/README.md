@@ -21,3 +21,15 @@ Run `python scripts/build_fixtures.py --synthetic-only` to reproduce the binary 
 | Charset and UTF-8 validation | `charset_*`, `unspecified_nonascii`, `truncated_utf8` |
 | Load-time plural errors | `zero_nplurals`, `missing_assignment`, `incomplete_expression`, `nested_65` |
 | Query-time plural errors | `division_by_zero`, `modulo_by_zero`, `invalid_index`, `missing_form` |
+
+## SPEC §6.1 coverage
+
+| Dimension | Reproducible check |
+| --- | --- |
+| Byte order | The catalog tests and golden plan query the same GNU PO in LE, BE and hashless layouts. |
+| Query type | `queries_test.mbt` checks four APIs, the same message in different contexts, and misses in both directions. |
+| Plural language | `../plural/samples_test.mbt` contains the specified en/fr/ru/pl counts. Parser and evaluator tests cover one-form rules, precedence, associativity and short-circuiting. |
+| Missing and empty | GNU omits the empty PO entry. The synthetic fixtures retain an empty value and an empty middle slot. Tests check strict hits, source fallbacks and the raw header. |
+| Encoding | Five locales and the reader tests exercise Unicode, ASCII-only inputs, unsupported charsets and malformed UTF-8. `boundary_test.mbt` checks a catalog over 16 MiB with 4,096 messages, 1,024 emoji per plural slot and a folded CRLF header. |
+| Invalid input and numeric boundaries | The malformed suite checks concrete error variants. The large catalog is queried at UInt64 maximum. The adapter suite checks both Int32 extremes and negative template fallback. |
+| Targets | Run `moon test --target` with each of `native`, `wasm`, `wasm-gc`. The golden test checks every query value. The target comparison also compares the complete native and wasm-gc output files. |

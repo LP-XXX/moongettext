@@ -33,8 +33,7 @@ python scripts/verify_external_mo.py --po /path/to/moonbit-docs/next/locales/zh_
 
 The script compiles the PO in a temporary directory and compares every
 compiled entry with Python's `GNUTranslations` using the local MoonGettext
-reader and its basic Catalog lookup. This includes the metadata key and
-the stored translation slots. Counts refer to compiled entries because
-`msgfmt` omits untranslated and fuzzy PO entries by default. Evaluation
-of plural expressions and the dedicated context APIs belong to later
-milestones.
+reader and public Catalog lookups. It checks stored slots, contextual lookups
+and sampled plural counts. Counts refer to compiled entries because msgfmt
+omits untranslated and fuzzy entries by default. Use `--mo /path/to/catalog.mo`
+to check a precompiled local file without msgfmt.
