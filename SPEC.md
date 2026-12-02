@@ -1,10 +1,10 @@
-# MoonGettext 规格说明书（SPEC v1.0）
+# MoonGettext 规格说明书（SPEC v1.1）
 
 - **项目名称**：MoonGettext
 - **赛事**：MoonBit 黑客松 2026 · 12 月赛季
 - **定位**：面向 MoonBit 多目标运行环境（Native + Wasm）的纯 MoonBit 轻量级 GNU gettext 国际化运行时
 - **协作分工**：规划方（规格与验收口径）/ Codex（实现与测试闭环）/ 参赛者（仓库管理、里程碑验收与评委答辩）
-- **文档状态**：v1.0（待 Step 0 `moonpug` Spike 完成后冻结公共 API 为 v1.1）
+- **文档状态**：v1.1（依据 `moonbitstack/moonpug@0.2.1` 的三目标 Spike 冻结 §3.3、§3.4 公共 API，见 §5.3）
 
 ---
 
@@ -73,7 +73,7 @@ flowchart TD
 
 ```text
 moongettext/
-├── moon.mod.json                  # 模块清单（Apache-2.0，无核心外部依赖）
+├── moon.mod                       # 模块清单（Apache-2.0，无核心外部依赖）
 ├── README.md                      # 架构、API、5分钟复现指令、评委技术选型说明
 ├── THIRD_PARTY_NOTICES.md         # 外部参考/翻译资产来源与许可证声明
 ├── SPEC.md                        # 本规格书（随 Step 0 Spike 更新为 v1.1）
@@ -163,9 +163,9 @@ moongettext/
 
 ---
 
-## 3. 核心数据类型与公共 API 草案（签名级）
+## 3. 核心数据类型与公共 API（签名级）
 
-> 说明：以下为 v1.0 签名草案，**须待 Step 0 `moonpug` Spike 完成后依据第 5 节分支表定稿**。函数错误声明采用 MoonBit `suberror` + `raise`。
+> 说明：§3.3 和 §3.4 已按第 5 节实测定稿。函数错误声明采用 MoonBit `suberror` + `raise`。
 
 ### 3.1 Layer 1：`mo/`（MO Binary Reader）
 
@@ -300,7 +300,7 @@ pub fn Catalog::len(self : Catalog) -> Int
 pub fn Catalog::try_gettext(self : Catalog, msgid : String) -> String?
 pub fn Catalog::try_pgettext(self : Catalog, msgctxt : String, msgid : String) -> String?
 
-/// 注意：不强制依赖 msgid_plural 参与查找（MO 仅按 msgid 键匹配），直接利好 moonpug 适配
+/// 严格复数查询只需单数键和数量，可加上下文。moonpug 的回调只传单数原文。
 pub fn Catalog::try_ngettext_checked(
   self : Catalog,
   msgid : String,
@@ -333,7 +333,7 @@ pub fn Catalog::npgettext(
 ) -> String
 ```
 
-*(按需可选扩展，受 Step 0 Spike 与 Day 7 冻结规则约束：多目录回退链 `CatalogChain` 或按 domain 管理的 `DomainCatalogs`，详见第 5 节决策分支。)*
+便捷复数 API 继续接收 `msgid_plural` 以便独立执行 GNU 原文回退。`moonpug` 自行回退，适配层使用上面的严格查询。v1 不引入 `DomainSet`、`DomainCatalogs` 或 `DomainRegistry`；可选多目录回退链 `CatalogChain` 仍受 Day 7 冻结规则约束。
 
 ### 3.4 平台适配层：`fs/` 与 `adapters/moonpug/`
 
@@ -348,16 +348,28 @@ pub fn load_catalog_from_file(path : String) -> @moongettext.Catalog raise FsLoa
 ```
 
 ```moonbit
-// adapters/moonpug/adapter.mbt（具体签名待 Step 0 Spike 确认后冻结）
+// adapters/moonpug/adapter.mbt（moonpug 0.2.1，固定目录）
 pub fn make_translator(
   catalog : @moongettext.Catalog,
 ) -> (String, String?, Int32?) -> String?
 
-/// 若 Spike 确认 moonpug 支持通过闭包动态切语言，提供基于 Ref 的切换包装
+/// 每次回调读取 active.val；同一 Env 和已编译模板可在普通渲染间切换目录
 pub fn make_switchable_translator(
   active : Ref[@moongettext.Catalog],
 ) -> (String, String?, Int32?) -> String?
 ```
+
+两个工厂使用同一套分派规则。固定工厂捕获给定目录，切换工厂在每次调用时读取当前目录。
+
+| 回调参数 `(ctx, count)` | 适配层行为 |
+|---|---|
+| `(None, None)` | `catalog.try_gettext(msg)` |
+| `(Some(ctx), None)` | `catalog.try_pgettext(ctx, msg)` |
+| `(None, Some(n))` 且 `n >= 0` | `catalog.try_ngettext_checked(msg, n.to_uint64())` |
+| `(Some(ctx), Some(n))` 且 `n >= 0` | `catalog.try_npgettext_checked(ctx, msg, n.to_uint64())` |
+| 任意上下文，`Some(n)` 且 `n < 0` | 返回 `None`，让模板选择原文。 |
+
+查找命中时保留整个 `Some` 值（含空串）。未收录返回 `None`。上游回调签名不允许抛错，适配层将 checked 查询的求值或槽位错误映射为 `None`，交由模板回退；直接调用 §3.3 的 checked API 仍可取得精确错误。插值由 moonpug 在回调之后完成。
 
 ---
 
@@ -473,6 +485,21 @@ pub suberror GettextError {
 | | **分支 B**：`Env` 内部有渲染缓存或要求不可变重建 | 适配层改为提供工厂 `make_translator(catalog)`，语言切换通过按 locale 持有多个 `Env` 实现。 |
 | **Q6 (Wasm 目标兼容)** | **分支 A**：`moonpug` 同时通过 Native + Wasm | 5 分钟验收演示可在 Native 与 Wasm 上**连同 `moonpug` 模板一起**双端跑通并 diff。 |
 | | **分支 B**：`moonpug` 仅支持 Native（或部分 Wasm 目标） | `adapters/moonpug` 独立配置 `supported-targets`；核心库 + 真实 MO 查表演示跑 Native + Wasm 一致性，`moonpug` 集成演示跑在其支持的目标上，在 SPEC v1.1 与 README 中明确说明。 |
+
+---
+
+### 5.3 v1.1 实测裁决（moonpug 0.2.1）
+
+| 问题 | §5.2 分支 | 定稿依据与影响 |
+|---|---|---|
+| Q1 | A | 普通块无数量；复数块透传 0、1、2、-1。负数返回 `None`，其余有计数的调用在适配层转为 `UInt64`。 |
+| Q2 | A | 带上下文的复数块只传一次单数键和可选上下文、数量。§3.3 的严格复数查询无需复数原文。 |
+| Q3 | A | `None` 由模板选择原文；`Some("")` 输出空串。§3.4 原样传递可选命中结果。 |
+| Q4 | A | `domain` 可作插值变量，翻译接口没有域参数。v1 绑定单目录。 |
+| Q5 | A | 同一已编译模板随 Ref 切换而输出新语言；重建 Env 同样生效。§3.4 保留两种工厂。 |
+| Q6 | A | 三目标各运行五组探针全部通过。后续模板演示可与核心一起在 Native、Wasm 和 Wasm-GC 验证。 |
+
+[完整实测记录与复现命令](docs/spike-moonpug.md)
 
 ---
 
