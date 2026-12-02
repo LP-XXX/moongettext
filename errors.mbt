@@ -2,6 +2,13 @@
 #derive(Eq, @debug.Debug)
 pub suberror GettextError {
   Mo(@mo.MoError)
+  Plural(@plural.PluralError)
+  PluralFormOutOfRange(
+    msgid~ : String,
+    index~ : Int32,
+    available_forms~ : Int32,
+    nplurals~ : Int32,
+  )
 }
 
 ///|
