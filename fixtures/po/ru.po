@@ -1,0 +1,37 @@
+# Original MoonGettext test messages. SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: MoonGettext 0.1\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Ready"
+msgstr "Фонарь готов 🏮"
+
+msgctxt "menu"
+msgid "Open"
+msgstr "Открыть карту"
+
+msgctxt "status"
+msgid "Open"
+msgstr "Карта открыта"
+
+msgid "lamp"
+msgid_plural "lamps"
+msgstr[0] "фонарь"
+msgstr[1] "фонаря"
+msgstr[2] "фонарей"
+
+msgctxt "inventory"
+msgid "lamp"
+msgid_plural "lamps"
+msgstr[0] "🏮 фонарь"
+msgstr[1] "🏮 фонаря"
+msgstr[2] "🏮 фонарей"
+
+# GNU msgfmt omits an untranslated PO entry.
+msgid "Untranslated"
+msgstr ""
