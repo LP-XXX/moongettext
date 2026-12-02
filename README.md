@@ -1,6 +1,100 @@
-# moongettext
-MoonGettext - a lightweight GNU gettext (.mo) runtime for MoonBit, Native + Wasm (MoonBit Hackathon 2026 entry)
+# MoonGettext
 
-## Step 0 验证
+MoonGettext 是纯 MoonBit 的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
 
-Windows 上已运行根包与 moonpug 0.2.1 的 native、wasm 和 wasm-gc 测试。适配器约定对负计数返回 `None`，原文由模板回退；显式空译文保留为空串。可从[实测记录](docs/spike-moonpug.md)复现，公共 API 见 [SPEC §3.3–3.4](SPEC.md#33-layer-2根包translation-lookup-engine)。
+**English summary.** MoonGettext reads GNU MO revision 0.0 catalogs from bytes. Its core uses only the MoonBit standard library. Separate modules provide file loading and a translation callback for moonpug. The verification scripts exercise three backends, compare serialized results byte for byte, and optionally check them against Python’s GNUTranslations.
+
+## 5 分钟验收
+
+安装 MoonBit 工具链，确认 `moon version --all` 可用，且本机具备该工具链构建 Native 目标所需的 C 工具链。本地验收版本为 `moon 0.1.20261126`。取得本仓库源码后，在仓库根目录按平台执行一条命令。Moon 按工作区清单解析 moonpug 和文件适配层的依赖；首次使用这些包时，需要注册表可访问或本机已有包缓存。[MoonBit 安装入口](https://www.moonbitlang.com/download/)
+
+**Windows PowerShell**
+
+```powershell
+.\scripts\verify_all.ps1
+```
+
+**Linux / macOS 的 Bash，或 Windows 的 Git Bash**
+
+```bash
+bash scripts/verify_all.sh
+```
+
+| 步骤 | 现场能看到什么 |
+| --- | --- |
+| 1 | 法语 GNU MO 的两种字节序、revision、条目数、编码和复数公式 |
+| 2 | `Ready` 的译文、两种语境下的 `Open`，以及缺失和显式空串的不同结果 |
+| 3 | 英、法、俄、波四列复数索引与译文，观察法语的 0 和俄、波两种语言的 21 |
+| 4 | 同一个已编译模板先渲染英语，再切换到俄语 |
+| 5 | Native 和 wasm-gc 各写一份完整的查询结果，比较原始字节 |
+| 6 | 三目标测试及入库黄金断言；检测到 Python 3 时追加实时差分 |
+
+成功时最后一行以 `SUMMARY: 6/6 steps PASS` 开头。没有 Python 时，最后一栏为 `live Oracle: SKIP`。步骤 1–6 使用入库的 MO 和黄金数据，运行时无需调用 msgfmt。两种脚本均已在 Windows 上分别以正常 PATH 和隐藏 Python、msgfmt 的 PATH 验证。
+
+## 快速开始与 API
+
+只看演示可运行 `moon run --target wasm-gc examples/demo`。要在自己的包中使用核心，可以将本仓库的根模块加入 Moon 工作区，在调用模块的 `moon.mod` 声明 `import { "moongettext@0.1.0" }`，并在调用包的 `moon.pkg` 声明 `import { "moongettext" }`。以下函数接受调用方提供的法语 MO 字节：
+
+```moonbit
+fn menu_label(bytes : Bytes) -> String raise @moongettext.GettextError {
+  let cat = @moongettext.Catalog::from_bytes(bytes)
+  cat.pgettext("menu", "Open")
+}
+```
+
+传入 `fixtures/mo/fr_le.mo` 会得到 `Ouvrir la carte`。运行环境能读文件时也可使用 `moongettext/fs` 的 `load_catalog_from_file(path)`。Wasm 演示在构建时嵌入同一批 MO 字节。[演示源码](examples/demo/main.mbt)
+
+| 入口 | 调用约定 |
+| --- | --- |
+| `Catalog::from_bytes` / `Catalog::empty` | 从 MO 构造只读目录，或创建用于源文回退的空目录 |
+| `gettext` / `pgettext` | 按消息 ID，或按上下文与消息 ID 查询，缺失时返回源文 |
+| `ngettext` / `npgettext` | 传入单数源文、复数源文和 `UInt64` 数量，上下文版本另传上下文 |
+| `try_gettext` / `try_pgettext` | 直接返回 `String?`，可区分未收录和空译文 |
+| `try_ngettext_checked` / `try_npgettext_checked` | 只需单数键和数量，可加上下文；求值失败或索引不可用时抛出具体错误 |
+| `metadata()` / `plural_rule()` / `len()` | 查看结构化头、编译后的复数规则或目录条目数。条目数包含已存储的元数据头 |
+| `mo.parse_mo` / `plural.parse_expr` / `PluralRule::parse` | 单独检查 MO 布局、解析表达式或解析整条复数声明 |
+| `make_translator` / `make_switchable_translator` | 将固定目录或可切换的目录引用接到 moonpug 的 `translate` 回调 |
+
+## 架构
+
+箭头表示调用方向。文件适配器和模板适配器都调用根包。根包用 `mo` 校验并读取目录，用 `plural` 构建和求值复数规则。两个底层包彼此独立。
+
+```mermaid
+flowchart LR
+    accTitle: MoonGettext 模块依赖
+    accDescr: 文件加载器与模板适配器依赖 Catalog，Catalog 依赖二进制读取器和独立复数引擎。
+    fs["fs · 文件 → Bytes"] --> catalog
+    pug["adapters/moonpug · 翻译回调"] --> catalog
+    demo["examples/demo · 嵌入 MO"] --> catalog
+    demo --> pug
+    catalog["Catalog · 查找与回退"] --> mo["mo · 二进制校验与元数据"]
+    catalog --> plural["plural · 词法、语法与求值"]
+```
+
+## 测试矩阵与结果
+
+| SPEC §6.1 | 已验证的行为 |
+| --- | --- |
+| 字节序 | 五种语言的 LE、BE、无哈希文件按相同预期查询 |
+| 查询类型 | 四类 API、上下文隔离、单数键命中复数条目 |
+| 复数规则 | en/fr/ru/pl 的指定采样点、单形式规则、运算优先级、三元右结合与短路 |
+| 缺失与空译文 | GNU 编译时省略的键、显式空值、空复数槽、元数据键及源文回退 |
+| 编码 | UTF-8 多语种、未声明编码时的 ASCII 边界、非法 UTF-8；超过 16 MiB 的目录含 4,096 条消息，每条的复数槽有 1,024 个灯笼 Emoji |
+| 异常与边界 | 损坏头、偏移、终止符、排序、字符集、规则和槽位的精确错误；折行元数据、UInt64 上界与有符号适配计数边界 |
+| 多目标一致 | native、wasm、wasm-gc 各通过 70/70 项；Native 与 wasm-gc 的完整 JSON 均为 82,609 字节，逐字节相同 |
+
+实时差分覆盖 47 个夹具，每个目标检查 792 行，其中 758 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。Native、wasm-gc 各为 0 差异。全部 792 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
+
+## GNU 与 Python 语义
+
+GNU msgfmt 编译原创 PO，空的未翻译项会从 MO 中消失。MO 若保留了一个长度为零的译文，`try_gettext` 返回 `Some("")`，便捷 API 也返回空串。只有缺失或便捷复数查询遇到求值错误时才回退；源文复数按 `n == 1` 选单数。业务应通过 `metadata()` 查看头字段，空消息 ID 留给原始元数据。
+
+普通查询命中复数条目时，本库按 Python 取 `plural(1)` 的槽位。GNU libintl 取槽 0；自定义规则可能使二者不同。本库在该索引无效或缺槽时尝试槽 0。加载只接受 revision 0.0、UTF-8 或无编码声明的纯 ASCII。查找以有序原文表为准，带哈希表的文件也经过范围校验。[冻结规格](SPEC.md) · [答辩讲稿](docs/defense-notes.md)
+
+要核验自己的目录，可运行 `python scripts/verify_external_mo.py --mo /path/to/catalog.mo`。若手头是 PO，可用 `--po /path/to/catalog.po`，并按需用 `--msgfmt` 指定 GNU 工具。脚本在临时目录逐项核对，外部翻译资产留在本机。
+
+## 许可证与参考
+
+项目代码和入库的 PO/MO 测试资产采用 Apache-2.0。官方文档散文的许可随内容来源和日期而异，项目只分发原创翻译夹具。上游版本、文件路径和核查决定见来源记录。[LICENSE](LICENSE) · [第三方来源核查](THIRD_PARTY_NOTICES.md)
+
+格式、复数表达式和参考查询行为分别依据 GNU gettext 手册与 Python 标准库；模板接入由实际渲染用例验证。[GNU MO 格式](https://www.gnu.org/software/gettext/manual/html_node/MO-Files.html) · [GNU 复数形式](https://www.gnu.org/software/gettext/manual/html_node/Plural-forms.html) · [Python gettext](https://docs.python.org/3/library/gettext.html) · [moonpug 回调实测](docs/spike-moonpug.md)
