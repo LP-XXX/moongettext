@@ -6,4 +6,4 @@ readme = "README.md"
 
 repository = "https://github.com/LP-XXX/moongettext"
 
-license = "MIT"
+license = "Apache-2.0"
