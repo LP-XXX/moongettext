@@ -1,0 +1,334 @@
+import {
+  "moongettext",
+  "moonbitlang/core/test",
+} for "test"
+
+rule(
+  name: "embed-bad_magic",
+  command: ":embed --binary --name bad_magic -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-bad_magic",
+  input: "bad_magic.mo",
+  output: "bad_magic_generated_test.mbt",
+)
+
+rule(
+  name: "embed-charset_charset",
+  command: ":embed --binary --name charset_charset -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-charset_charset",
+  input: "charset_charset.mo",
+  output: "charset_charset_generated_test.mbt",
+)
+
+rule(
+  name: "embed-charset_gbk",
+  command: ":embed --binary --name charset_gbk -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-charset_gbk",
+  input: "charset_gbk.mo",
+  output: "charset_gbk_generated_test.mbt",
+)
+
+rule(
+  name: "embed-charset_iso_8859_1",
+  command: ":embed --binary --name charset_iso_8859_1 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-charset_iso_8859_1",
+  input: "charset_iso_8859_1.mo",
+  output: "charset_iso_8859_1_generated_test.mbt",
+)
+
+rule(
+  name: "embed-charset_utf_16",
+  command: ":embed --binary --name charset_utf_16 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-charset_utf_16",
+  input: "charset_utf_16.mo",
+  output: "charset_utf_16_generated_test.mbt",
+)
+
+rule(
+  name: "embed-count_overflow",
+  command: ":embed --binary --name count_overflow -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-count_overflow",
+  input: "count_overflow.mo",
+  output: "count_overflow_generated_test.mbt",
+)
+
+rule(
+  name: "embed-division_by_zero",
+  command: ":embed --binary --name division_by_zero -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-division_by_zero",
+  input: "division_by_zero.mo",
+  output: "division_by_zero_generated_test.mbt",
+)
+
+rule(
+  name: "embed-duplicate_keys",
+  command: ":embed --binary --name duplicate_keys -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-duplicate_keys",
+  input: "duplicate_keys.mo",
+  output: "duplicate_keys_generated_test.mbt",
+)
+
+rule(
+  name: "embed-empty_file",
+  command: ":embed --binary --name empty_file -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-empty_file",
+  input: "empty_file.mo",
+  output: "empty_file_generated_test.mbt",
+)
+
+rule(
+  name: "embed-extra_original_nul",
+  command: ":embed --binary --name extra_original_nul -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-extra_original_nul",
+  input: "extra_original_nul.mo",
+  output: "extra_original_nul_generated_test.mbt",
+)
+
+rule(
+  name: "embed-hash_table_oob",
+  command: ":embed --binary --name hash_table_oob -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-hash_table_oob",
+  input: "hash_table_oob.mo",
+  output: "hash_table_oob_generated_test.mbt",
+)
+
+rule(
+  name: "embed-incomplete_expression",
+  command: ":embed --binary --name incomplete_expression -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-incomplete_expression",
+  input: "incomplete_expression.mo",
+  output: "incomplete_expression_generated_test.mbt",
+)
+
+rule(
+  name: "embed-invalid_index",
+  command: ":embed --binary --name invalid_index -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-invalid_index",
+  input: "invalid_index.mo",
+  output: "invalid_index_generated_test.mbt",
+)
+
+rule(
+  name: "embed-missing_assignment",
+  command: ":embed --binary --name missing_assignment -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-missing_assignment",
+  input: "missing_assignment.mo",
+  output: "missing_assignment_generated_test.mbt",
+)
+
+rule(
+  name: "embed-missing_form",
+  command: ":embed --binary --name missing_form -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-missing_form",
+  input: "missing_form.mo",
+  output: "missing_form_generated_test.mbt",
+)
+
+rule(
+  name: "embed-missing_translation_nul",
+  command: ":embed --binary --name missing_translation_nul -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-missing_translation_nul",
+  input: "missing_translation_nul.mo",
+  output: "missing_translation_nul_generated_test.mbt",
+)
+
+rule(
+  name: "embed-modulo_by_zero",
+  command: ":embed --binary --name modulo_by_zero -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-modulo_by_zero",
+  input: "modulo_by_zero.mo",
+  output: "modulo_by_zero_generated_test.mbt",
+)
+
+rule(
+  name: "embed-nested_65",
+  command: ":embed --binary --name nested_65 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-nested_65",
+  input: "nested_65.mo",
+  output: "nested_65_generated_test.mbt",
+)
+
+rule(
+  name: "embed-original_end_at_eof",
+  command: ":embed --binary --name original_end_at_eof -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-original_end_at_eof",
+  input: "original_end_at_eof.mo",
+  output: "original_end_at_eof_generated_test.mbt",
+)
+
+rule(
+  name: "embed-original_end_overflow",
+  command: ":embed --binary --name original_end_overflow -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-original_end_overflow",
+  input: "original_end_overflow.mo",
+  output: "original_end_overflow_generated_test.mbt",
+)
+
+rule(
+  name: "embed-revision_0_1",
+  command: ":embed --binary --name revision_0_1 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-revision_0_1",
+  input: "revision_0_1.mo",
+  output: "revision_0_1_generated_test.mbt",
+)
+
+rule(
+  name: "embed-revision_1_0",
+  command: ":embed --binary --name revision_1_0 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-revision_1_0",
+  input: "revision_1_0.mo",
+  output: "revision_1_0_generated_test.mbt",
+)
+
+rule(
+  name: "embed-revision_1_1",
+  command: ":embed --binary --name revision_1_1 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-revision_1_1",
+  input: "revision_1_1.mo",
+  output: "revision_1_1_generated_test.mbt",
+)
+
+rule(
+  name: "embed-revision_2_0",
+  command: ":embed --binary --name revision_2_0 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-revision_2_0",
+  input: "revision_2_0.mo",
+  output: "revision_2_0_generated_test.mbt",
+)
+
+rule(
+  name: "embed-short_header",
+  command: ":embed --binary --name short_header -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-short_header",
+  input: "short_header.mo",
+  output: "short_header_generated_test.mbt",
+)
+
+rule(
+  name: "embed-translation_table_oob",
+  command: ":embed --binary --name translation_table_oob -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-translation_table_oob",
+  input: "translation_table_oob.mo",
+  output: "translation_table_oob_generated_test.mbt",
+)
+
+rule(
+  name: "embed-truncated_utf8",
+  command: ":embed --binary --name truncated_utf8 -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-truncated_utf8",
+  input: "truncated_utf8.mo",
+  output: "truncated_utf8_generated_test.mbt",
+)
+
+rule(
+  name: "embed-unsorted_keys",
+  command: ":embed --binary --name unsorted_keys -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-unsorted_keys",
+  input: "unsorted_keys.mo",
+  output: "unsorted_keys_generated_test.mbt",
+)
+
+rule(
+  name: "embed-unspecified_nonascii",
+  command: ":embed --binary --name unspecified_nonascii -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-unspecified_nonascii",
+  input: "unspecified_nonascii.mo",
+  output: "unspecified_nonascii_generated_test.mbt",
+)
+
+rule(
+  name: "embed-zero_nplurals",
+  command: ":embed --binary --name zero_nplurals -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-zero_nplurals",
+  input: "zero_nplurals.mo",
+  output: "zero_nplurals_generated_test.mbt",
+)
