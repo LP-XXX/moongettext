@@ -1,0 +1,51 @@
+import {
+  "moongettext",
+}
+
+import {
+  "moonbitstack/moonpug" @pug,
+} for "test"
+
+rule(
+  name: "embed-fr",
+  command: ":embed --binary --name fr -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-fr",
+  input: "../../fixtures/mo/fr_be.mo",
+  output: "fr_generated_test.mbt",
+)
+
+rule(
+  name: "embed-zh",
+  command: ":embed --binary --name zh -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-zh",
+  input: "../../fixtures/mo/zh_le.mo",
+  output: "zh_generated_test.mbt",
+)
+
+rule(
+  name: "embed-edge",
+  command: ":embed --binary --name edge -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-edge",
+  input: "../../fixtures/malformed/explicit_empty_le.mo",
+  output: "edge_generated_test.mbt",
+)
+
+rule(
+  name: "embed-broken",
+  command: ":embed --binary --name broken -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-broken",
+  input: "../../fixtures/malformed/missing_form.mo",
+  output: "broken_generated_test.mbt",
+)
