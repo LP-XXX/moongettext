@@ -104,6 +104,8 @@ fn main {
     abort("expected fixture directory and output file")
   }
   let results = try! evaluate(fixtures, cases(fixtures))
+  guard !results.is_empty() else { abort("empty oracle query plan") }
   let bytes = @utf8.encode(@json.to_json(results).stringify() + "\n")
   try! @files.write_bytes_to_file(output, bytes)
+  println("\{results.length()} rows, \{bytes.length()} bytes")
 }

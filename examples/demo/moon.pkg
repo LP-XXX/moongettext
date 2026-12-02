@@ -1,0 +1,74 @@
+import {
+  "moongettext",
+  "moongettext/mo",
+  "moongettext/adapters/moonpug" @adapter,
+  "moonbitstack/moonpug" @pug,
+}
+
+pkgtype(kind: "executable")
+
+rule(
+  name: "embed-en",
+  command: ":embed --binary --name en -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-en",
+  input: "../../fixtures/mo/en_le.mo",
+  output: "en_generated.mbt",
+)
+
+rule(
+  name: "embed-fr",
+  command: ":embed --binary --name fr -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-fr",
+  input: "../../fixtures/mo/fr_le.mo",
+  output: "fr_generated.mbt",
+)
+
+rule(
+  name: "embed-fr_be",
+  command: ":embed --binary --name fr_be -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-fr_be",
+  input: "../../fixtures/mo/fr_be.mo",
+  output: "fr_be_generated.mbt",
+)
+
+rule(
+  name: "embed-ru",
+  command: ":embed --binary --name ru -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-ru",
+  input: "../../fixtures/mo/ru_le.mo",
+  output: "ru_generated.mbt",
+)
+
+rule(
+  name: "embed-pl",
+  command: ":embed --binary --name pl -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-pl",
+  input: "../../fixtures/mo/pl_le.mo",
+  output: "pl_generated.mbt",
+)
+
+rule(
+  name: "embed-empty_hit",
+  command: ":embed --binary --name empty_hit -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-empty_hit",
+  input: "../../fixtures/malformed/explicit_empty_le.mo",
+  output: "empty_hit_generated.mbt",
+)
