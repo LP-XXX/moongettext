@@ -1,3 +1,4 @@
+///|
 #derive(Eq, @debug.Debug)
 pub enum BinaryOp {
   LogicalOr
@@ -15,11 +16,13 @@ pub enum BinaryOp {
   Mod
 }
 
+///|
 pub impl Show for BinaryOp with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
-#derive(Eq, @debug.Debug)
+///|
+#derive(Eq)
 priv enum Token {
   End
   Variable
@@ -32,12 +35,19 @@ priv enum Token {
   Colon
 }
 
+///|
 #derive(Eq, @debug.Debug)
 pub suberror PluralError {
-  UnexpectedChar(ch~ : Char, pos~ : Int)
-  IntegerOverflow(lexeme~ : String, pos~ : Int)
+  MalformedPluralHeader(raw~ : String, reason~ : String)
+  InvalidNplurals(value~ : String)
+  UnexpectedToken(expected~ : String, found~ : String, pos~ : Int32)
+  TrailingTokens(found~ : String, pos~ : Int32)
+  MaxDepthExceeded(limit~ : Int32)
+  UnexpectedChar(ch~ : Char, pos~ : Int32)
+  IntegerOverflow(lexeme~ : String, pos~ : Int32)
 }
 
+///|
 pub impl Show for PluralError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
