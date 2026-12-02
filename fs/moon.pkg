@@ -1,0 +1,9 @@
+import {
+  "moongettext",
+  "moonbitlang/x/fs" @files,
+  "moonbitlang/core/debug",
+}
+
+import {
+  "moonbitlang/core/test",
+} for "test"
