@@ -43,6 +43,9 @@ pub suberror PluralError {
   UnexpectedToken(expected~ : String, found~ : String, pos~ : Int32)
   TrailingTokens(found~ : String, pos~ : Int32)
   MaxDepthExceeded(limit~ : Int32)
+  DivisionByZero
+  EvalLimitExceeded(limit~ : Int32)
+  InvalidPluralIndex(index~ : UInt64, nplurals~ : Int32)
   UnexpectedChar(ch~ : Char, pos~ : Int32)
   IntegerOverflow(lexeme~ : String, pos~ : Int32)
 }
