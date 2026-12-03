@@ -7,7 +7,7 @@
 
 `moonmo` is a GNU gettext `.mo` **runtime** written in pure MoonBit: load a compiled MO catalog and look up ordinary, contextual, and plural messages. It is runtime-only — no PO parsing or compilation toolchain. This is an independent implementation, written against the public GNU gettext format specification and observable behavior. `YanFangNie/moongettext` in the same ecosystem is a full toolkit including the PO toolchain; the two projects differ in scope, and the interoperability and performance figures below were measured directly against it.
 
-Published as `LP-XXX/moonmo 0.1.0` on [mooncakes](https://mooncakes.io/docs/LP-XXX/moonmo), verified by consuming it with `moon add` from an empty directory.
+Published as `LP-XXX/moonmo 0.1.1` on [mooncakes](https://mooncakes.io/docs/LP-XXX/moonmo), verified by consuming it with `moon add` from an empty directory.
 
 ## Features
 

@@ -7,7 +7,7 @@
 
 `moonmo` 是一个用纯 MoonBit 编写的 GNU gettext `.mo` **运行时**：加载编译好的 MO 目录，查询普通、上下文和复数译文。它只做运行时，不做 PO 解析和编译工具链。本项目为独立实现，依据 GNU gettext 的公开格式规范与可观察行为编写；同生态的 `YanFangNie/moongettext` 是包含 PO 工具链的完整工具包，两者定位不同，下文的互操作与性能数据均与它实测对照得出。
 
-已发布：`LP-XXX/moonmo 0.1.0`（[mooncakes](https://mooncakes.io/docs/LP-XXX/moonmo)），空目录 `moon add` 消费验证通过。
+已发布：`LP-XXX/moonmo 0.1.1`（[mooncakes](https://mooncakes.io/docs/LP-XXX/moonmo)），空目录 `moon add` 消费验证通过。
 
 ## 主要功能
 
