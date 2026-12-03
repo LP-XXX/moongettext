@@ -1,4 +1,4 @@
-"""Refresh the M2 rule-index tests from the four GNU catalogs (SPEC 6.1)."""
+"""Refresh the M2 rule-index tests from GNU catalogs and their boundary counts."""
 
 import argparse
 import gettext
@@ -6,7 +6,11 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Include both sides of modulo transitions, the second century, and UInt32 max.
+BOUNDARIES = [0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 19, 20, 21, 22, 99, 100, 101,
+              102, 103, 104, 105, 110, 111, 199, 200, 201, 4294967295]
 SAMPLES = {
+    **dict.fromkeys(("ar", "cs", "ja", "ko", "lt", "sl"), BOUNDARIES),
     "en": [0, 1, 2, 5, 100],
     "fr": [0, 1, 2, 10],
     "ru": [0, 1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 101, 111, 112],
@@ -22,6 +26,10 @@ def oracle_tests():
         header = json.dumps(catalog.info()["plural-forms"])
         lines += ["", "///|", f'test "{lang} GNUTranslations rule indices" {{',
                   f"  let rule = @plural.PluralRule::parse({header})"]
+        observed = {int(catalog.plural(n)) for n in counts}
+        slots = int(catalog.info()["plural-forms"].split(";")[0].split("=")[1])
+        if observed != set(range(slots)):
+            raise ValueError(f"{lang}: samples miss plural slots")
         for n in counts:
             lines.append(f"  assert_eq(rule.eval_index({n}), {int(catalog.plural(n))})")
         lines.append("}")

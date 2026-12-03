@@ -1,0 +1,20 @@
+# Original plural-slot fixture. SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: MoonGettext 0.1\n"
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+msgid "lamp"
+msgid_plural "lamps"
+msgstr[0] "svítilna"
+msgstr[1] "svítilny"
+msgstr[2] "svítilen"
+
+msgctxt "inventory"
+msgid "lamp"
+msgid_plural "lamps"
+msgstr[0] "🏮 svítilna"
+msgstr[1] "🏮 svítilny"
+msgstr[2] "🏮 svítilen"

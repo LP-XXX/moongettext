@@ -1,0 +1,16 @@
+# Original plural-slot fixture. SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: MoonGettext 0.1\n"
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "lamp"
+msgid_plural "lamps"
+msgstr[0] "ランタン"
+
+msgctxt "inventory"
+msgid "lamp"
+msgid_plural "lamps"
+msgstr[0] "🏮 ランタン"
