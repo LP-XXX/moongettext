@@ -18,7 +18,7 @@ test "checked lookups distinguish invalid index, missing slot and evaluation err
     field in [
       b"nplurals=3; plural=n  ;", b"nplurals=4; plural=n%4;", b"nplurals=3; plural=n/0;",
     ] {
-    let cat = @moongettext.Catalog::from_bytes(with_rule(field))
+    let cat = @moonmo.Catalog::from_bytes(with_rule(field))
     let err = try {
       ignore(cat.try_ngettext_checked("lamp", 3))
       None
@@ -48,7 +48,7 @@ test "checked lookups distinguish invalid index, missing slot and evaluation err
 ///|
 test "ordinary lookup falls back to slot zero when plural(1) is invalid or unavailable" {
   for field in [b"nplurals=3; plural=3  ;", b"nplurals=4; plural=3  ;"] {
-    let cat = @moongettext.Catalog::from_bytes(with_rule(field))
+    let cat = @moonmo.Catalog::from_bytes(with_rule(field))
     assert_eq(cat.try_gettext("lamp"), Some("first"))
   }
 }

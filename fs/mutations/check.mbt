@@ -8,7 +8,7 @@ priv enum Outcome {
 
 ///|
 fn expected_plural(
-  cat : @moongettext.Catalog,
+  cat : @moonmo.Catalog,
   plural : Bool,
   slots : Array[String],
   n : UInt64,
@@ -26,7 +26,7 @@ fn expected_plural(
 ///|
 fn observed(
   msg : String,
-  lookup : () -> String? raise @moongettext.GettextError,
+  lookup : () -> String? raise @moonmo.GettextError,
 ) -> Outcome raise {
   Value(lookup()) catch {
     Plural(e) => RuleError(e)
@@ -41,7 +41,7 @@ fn observed(
 ///|
 /// Use the validated raw table as an independent reference for binary search,
 /// context composition, empty slots and source fallback on accepted inputs.
-fn check_catalog(cat : @moongettext.Catalog, bytes : Bytes) -> Unit raise {
+fn check_catalog(cat : @moonmo.Catalog, bytes : Bytes) -> Unit raise {
   let raw = @mo.parse_mo(bytes)
   assert_eq(cat.len(), raw.entries.length())
   assert_eq(cat.metadata().raw_header, raw.metadata.raw_header)

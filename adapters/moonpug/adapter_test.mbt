@@ -1,7 +1,7 @@
 ///|
 fn render(bytes : Bytes, source : StringView, n : Int32) -> String raise {
   let env = @pug.Env::new(
-    translate=@moonpug.make_translator(@moongettext.Catalog::from_bytes(bytes)),
+    translate=@moonpug.make_translator(@moonmo.Catalog::from_bytes(bytes)),
   )
   env
   .compile(source, format=@pug.text)
@@ -62,17 +62,17 @@ test "explicit empty strings survive both singular and plural rendering" {
 
 ///|
 test "the same compiled template reads the active catalog on every render" {
-  let active = Ref(@moongettext.Catalog::from_bytes(fr))
+  let active = Ref(@moonmo.Catalog::from_bytes(fr))
   let env = @pug.Env::new(translate=@moonpug.make_switchable_translator(active))
   let tpl = env.compile("{% trans %}Ready{% endtrans %}", format=@pug.text)
   assert_eq(tpl.render_values({}), "Lanterne prête 🏮")
-  active.val = @moongettext.Catalog::from_bytes(zh)
+  active.val = @moonmo.Catalog::from_bytes(zh)
   assert_eq(tpl.render_values({}), "灯笼就绪 🏮")
 }
 
 ///|
 test "signed callback bounds are checked before converting counts to UInt64" {
-  let translate = @moonpug.make_translator(@moongettext.Catalog::from_bytes(fr))
+  let translate = @moonpug.make_translator(@moonmo.Catalog::from_bytes(fr))
   for ctx in [None, Some("inventory")] {
     assert_eq(translate("lamp", ctx, Some(-2147483648)), None)
     assert_eq(translate("lamp", ctx, Some(-1)), None)

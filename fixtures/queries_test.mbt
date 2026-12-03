@@ -1,7 +1,7 @@
 ///|
 test "context hits, misses and plural slot selection in three layouts" {
   for bytes in [fr_le, fr_be, fr_nohash] {
-    let cat = @moongettext.Catalog::from_bytes(bytes)
+    let cat = @moonmo.Catalog::from_bytes(bytes)
     assert_eq(cat.try_pgettext("menu", "Open"), Some("Ouvrir la carte"))
     assert_eq(cat.pgettext("status", "Open"), "Carte ouverte")
     assert_eq(cat.try_pgettext("other", "Open"), None)
@@ -28,7 +28,7 @@ test "context hits, misses and plural slot selection in three layouts" {
 ///|
 test "ordinary and plural queries preserve an explicit empty slot" {
   for bytes in [explicit_empty_le, explicit_empty_be] {
-    let cat = @moongettext.Catalog::from_bytes(bytes)
+    let cat = @moonmo.Catalog::from_bytes(bytes)
     assert_eq(cat.gettext("lamp"), "")
     assert_eq(cat.try_ngettext_checked("lamp", 1), Some(""))
     assert_eq(cat.ngettext("lamp", "lamps", 1), "")
@@ -38,7 +38,7 @@ test "ordinary and plural queries preserve an explicit empty slot" {
 
 ///|
 test "metadata exposes the effective rule and keeps its header map private" {
-  let cat = @moongettext.Catalog::from_bytes(fr_le)
+  let cat = @moonmo.Catalog::from_bytes(fr_le)
   let meta = cat.metadata()
   assert_eq(meta.nplurals, 2)
   assert_eq(meta.language, Some("fr"))
@@ -48,7 +48,7 @@ test "metadata exposes the effective rule and keeps its header map private" {
   meta.headers["language"] = "changed"
   assert_eq(cat.metadata().headers.get("language"), Some("fr"))
   assert_eq(cat.plural_rule().eval_index(0), 0)
-  let empty = @moongettext.Catalog::empty()
+  let empty = @moonmo.Catalog::empty()
   assert_eq(empty.metadata().plural_forms_raw, None)
   assert_eq(empty.plural_rule().eval_index(0), 1)
 }

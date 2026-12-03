@@ -1,6 +1,6 @@
 ///|
-fn load_error(bytes : Bytes) -> @moongettext.GettextError raise {
-  @test.expect_error(() => @moongettext.Catalog::from_bytes(bytes))
+fn load_error(bytes : Bytes) -> @moonmo.GettextError raise {
+  @test.expect_error(() => @moonmo.Catalog::from_bytes(bytes))
 }
 
 ///|
@@ -150,7 +150,7 @@ test "65 nested parentheses fail before evaluation" {
 ///|
 test "runtime division and modulo errors propagate through both checked APIs" {
   for bytes in [division_by_zero, modulo_by_zero] {
-    let cat = @moongettext.Catalog::from_bytes(bytes)
+    let cat = @moonmo.Catalog::from_bytes(bytes)
     assert_true(
       @test.expect_error(() => cat.try_ngettext_checked("lamp", 1))
       is Plural(DivisionByZero),
@@ -166,7 +166,7 @@ test "runtime division and modulo errors propagate through both checked APIs" {
 
 ///|
 test "rule result outside nplurals fails before slot access" {
-  let cat = @moongettext.Catalog::from_bytes(invalid_index)
+  let cat = @moonmo.Catalog::from_bytes(invalid_index)
   assert_eq(cat.try_npgettext_checked("ctx", "lamp", 1), Some("many"))
   assert_true(
     @test.expect_error(() => cat.try_ngettext_checked("lamp", 2))
@@ -180,7 +180,7 @@ test "rule result outside nplurals fails before slot access" {
 
 ///|
 test "valid but unavailable slot reports the unqualified msgid and both bounds" {
-  let cat = @moongettext.Catalog::from_bytes(missing_form)
+  let cat = @moonmo.Catalog::from_bytes(missing_form)
   assert_eq(cat.try_npgettext_checked("ctx", "lamp", 1), Some("many"))
   for
     err in [

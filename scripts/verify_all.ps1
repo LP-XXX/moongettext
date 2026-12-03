@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$scratch = Join-Path ([IO.Path]::GetTempPath()) ('moongettext-' + [guid]::NewGuid())
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ('moonmo-' + [guid]::NewGuid())
 
 function Invoke-Moon {
     & moon @args

@@ -1,4 +1,4 @@
-"""Compare a locally supplied MO (or compile a PO and compare it) with the current MoonGettext core, in temp files."""
+"""Compare a locally supplied MO (or compile a PO and compare it) with the current moonmo core, in temp files."""
 
 import argparse
 import gettext
@@ -97,11 +97,11 @@ def verify(binary, workspace):
     members = [ROOT.as_posix(), "probe"]
     (workspace / "moon.work").write_text("members = " + json.dumps(members), encoding="utf-8")
     (probe / "moon.mod").write_text(
-        'name = "local/external_check"\nversion = "0.0.0"\nimport { "moongettext@0.1.0" }\n',
+        'name = "local/external_check"\nversion = "0.0.0"\nimport { "LP-XXX/moonmo@0.1.0" }\n',
         encoding="utf-8",
     )
     (probe / "moon.pkg").write_text(
-        'import { "moongettext" @lib, "moongettext/mo", '
+        'import { "LP-XXX/moonmo" @lib, "LP-XXX/moonmo/mo", '
         '"moonbitlang/core/encoding/utf8", "moonbitlang/core/json" } for "wbtest"\n',
         encoding="utf-8",
     )
@@ -125,7 +125,7 @@ def main():
     if not source.is_file():
         parser.error("the supplied path is not a file")
     try:
-        with tempfile.TemporaryDirectory(prefix="moongettext-external-") as temp:
+        with tempfile.TemporaryDirectory(prefix="moonmo-external-") as temp:
             binary = source
             if args.po:
                 binary = Path(temp) / "external.mo"

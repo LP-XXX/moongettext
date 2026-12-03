@@ -14,7 +14,7 @@ fn tally(events : ArrayView[String]) -> (Int32, Int32)? {
 
 ///|
 fn scoreboard(bytes : Bytes, home : Int32, away : Int32) -> String raise {
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   fn goals(n : Int32) -> String {
     cat
     .ngettext("{n} goal", "{n} goals", n.to_uint64())

@@ -1,6 +1,6 @@
 ///|
 fn demonstrate() -> Unit raise {
-  let cat = @moongettext.Catalog::from_bytes(arabic)
+  let cat = @moonmo.Catalog::from_bytes(arabic)
   assert_eq(cat.metadata().language, Some("ar"))
   println("[1/2] Loaded embedded big-endian Arabic catalog")
   for (n, slot) in [(0UL, 0), (1, 1), (2, 2), (3, 3), (11, 4), (100, 5)] {

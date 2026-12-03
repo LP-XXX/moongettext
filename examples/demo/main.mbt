@@ -3,7 +3,7 @@ fn demonstrate() -> Unit raise {
   println("[1/6] Read two GNU msgfmt catalogs")
   for (bytes, expected) in [(fr, "LE"), (fr_be, "BE")] {
     let h = @mo.parse_mo(bytes).header
-    let cat = @moongettext.Catalog::from_bytes(bytes)
+    let cat = @moonmo.Catalog::from_bytes(bytes)
     let m = cat.metadata()
     let label = match h.endianness {
       Little => "LE"
@@ -17,8 +17,8 @@ fn demonstrate() -> Unit raise {
     )
   }
   println("  PASS: both byte orders loaded")
-  let french = @moongettext.Catalog::from_bytes(fr)
-  let synthetic = @moongettext.Catalog::from_bytes(empty_hit)
+  let french = @moonmo.Catalog::from_bytes(fr)
+  let synthetic = @moonmo.Catalog::from_bytes(empty_hit)
   println("[2/6] Look up ordinary, contextual, missing and empty messages")
   assert_eq(french.gettext("Ready"), "Lanterne prête 🏮")
   assert_eq(french.pgettext("menu", "Open"), "Ouvrir la carte")
@@ -36,9 +36,9 @@ fn demonstrate() -> Unit raise {
   println("  PASS: missing falls back; an empty hit stays empty")
 
   println("[3/6] Plural forms for lamp (index and translation)")
-  let english = @moongettext.Catalog::from_bytes(en)
-  let russian = @moongettext.Catalog::from_bytes(ru)
-  let polish = @moongettext.Catalog::from_bytes(pl)
+  let english = @moonmo.Catalog::from_bytes(en)
+  let russian = @moonmo.Catalog::from_bytes(ru)
+  let polish = @moonmo.Catalog::from_bytes(pl)
   println("  n | en | fr | ru | pl")
   for n in [0UL, 1, 2, 5, 11, 21] {
     let cells = [n.to_string()]

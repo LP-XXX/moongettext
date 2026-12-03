@@ -1,6 +1,6 @@
 ///|
 fn checklist(bytes : Bytes, tasks : ArrayView[String]) -> String raise {
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   let lines = [cat.gettext("Checklist")]
   let mut remaining = 0
   let mut done = false

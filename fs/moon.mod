@@ -1,8 +1,8 @@
-name = "moongettext/fs"
+name = "LP-XXX/moonmo/fs"
 
 version = "0.1.0"
 
 import {
-  "moongettext@0.1.0",
+  "LP-XXX/moonmo@0.1.0",
   "moonbitlang/x@0.5.7",
 }

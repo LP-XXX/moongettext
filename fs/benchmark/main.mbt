@@ -1,6 +1,6 @@
 ///|
 fn queries(
-  cat : @moongettext.Catalog,
+  cat : @moonmo.Catalog,
   prefix : String,
   expected : Int32,
 ) -> Unit raise {
@@ -24,7 +24,7 @@ fn queries(
 fn measure(path : String) -> Unit raise {
   let bytes = @files.read_file_to_bytes(path)
   let start = @bench.monotonic_clock_start()
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   let ms = @bench.monotonic_clock_end(start) / 1000.0
   assert_eq(cat.len(), 100001)
   println("build_ms \{ms}")

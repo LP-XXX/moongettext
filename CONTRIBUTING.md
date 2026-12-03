@@ -1,14 +1,14 @@
-# 参与 MoonGettext
+# 参与 moonmo
 
 ## 获取工作副本
 
 ```sh
-git clone https://github.com/LP-XXX/moongettext.git
-cd moongettext
+git clone https://github.com/LP-XXX/moonmo.git
+cd moonmo
 moon version --all
 ```
 
-复核尚未推送的本地提交时，在原仓库根目录执行 `git clone . ../moongettext-check`，然后进入该副本。开发需要 MoonBit 和可用的 Native C 工具链。第一次解析工作区依赖需要访问 MoonBit 注册表或使用已有缓存。实时差分脚本使用 Python 3 标准库。仅重新编译 PO 时需要 GNU msgfmt，性能脚本另用 psutil。
+复核尚未推送的本地提交时，在原仓库根目录执行 `git clone . ../moonmo-check`，然后进入该副本。开发需要 MoonBit 和可用的 Native C 工具链。第一次解析工作区依赖需要访问 MoonBit 注册表或使用已有缓存。实时差分脚本使用 Python 3 标准库。仅重新编译 PO 时需要 GNU msgfmt，性能脚本另用 psutil。
 
 ## 构建与测试
 

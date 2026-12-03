@@ -1,4 +1,4 @@
-# 从两个词条开始使用 MoonGettext
+# 从两个词条开始使用 moonmo
 
 在本仓库的干净克隆根目录打开 Bash（Windows 可用 Git Bash），按顺序执行。需要 MoonBit 和 Native C 工具链。工作区首次解析依赖时需要可访问的注册表或已有包缓存。下面的预期输出只列程序的标准输出。
 
@@ -32,7 +32,7 @@ msgfmt --endianness=little -o examples/lookup/lesson/locale/fr.mo examples/looku
 ```bash
 cat > examples/lookup/lesson/moon.pkg <<'EOF'
 import {
-  "moongettext/fs",
+  "LP-XXX/moonmo/fs",
 }
 pkgtype(kind: "executable")
 EOF

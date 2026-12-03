@@ -1,7 +1,7 @@
 import {
-  "moongettext",
-  "moongettext/mo",
-  "moongettext/adapters/moonpug" @adapter,
+  "LP-XXX/moonmo",
+  "LP-XXX/moonmo/mo",
+  "LP-XXX/moonmo/adapters/moonpug" @adapter,
   "moonbitstack/moonpug" @pug,
 }
 

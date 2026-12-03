@@ -1,8 +1,8 @@
-# MoonGettext 评审验收记录
+# moonmo 评审验收记录
 
 ## 1. 固定参赛版本与工具链
 
-[公开仓库](https://github.com/LP-XXX/moongettext) · [Apache-2.0 许可证](../LICENSE) · [基线提交](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
+[公开仓库](https://github.com/LP-XXX/moonmo) · [Apache-2.0 许可证](../LICENSE) · [基线提交](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
 
 CODE_SHA 为 `fb030f6c9a3059d5387b1d7fe502037ab168b7ae`（`fb030f6`）。本轮开始时 `git rev-parse HEAD` 与此值一致，`git status --short` 输出为空，`git rev-list --count HEAD` 输出 `45`。匿名查询公开仓库的 `refs/heads/main` 也得到同一对象。后续文档提交可从这份记录追溯到受测代码。
 
@@ -49,16 +49,15 @@ python scripts/benchmark.py --target native --target wasm --target wasm-gc --run
 
 ## 3. 外部 moonpug 消费验收
 
-受测 CODE_SHA 为 `fb030f6c9a3059d5387b1d7fe502037ab168b7ae`。消费者自己的工作区引入 `moongettext@0.1.0`、`moongettext/adapters/moonpug@0.1.0`，从本机已有的 Moon 注册表包缓存解析 `moonbitstack/moonpug@0.2.1`。已检查实际解析的模块版本。模板测试只调用公开接口，私有接口调用数为 0。[Moon 工作区配置](https://docs.moonbitlang.com/en/latest/toolchain/moon/module.html#dependency-management)
+受测 CODE_SHA 为 `fb030f6c9a3059d5387b1d7fe502037ab168b7ae`。当时的消费者工作区引入改名前对应的核心与适配器模块，从本机已有的 Moon 注册表包缓存解析 `moonbitstack/moonpug@0.2.1`。已检查实际解析的模块版本。模板测试只调用公开接口，私有接口调用数为 0。[Moon 工作区配置](https://docs.moonbitlang.com/en/latest/toolchain/moon/module.html#dependency-management)
 
-在仓外空目录执行以下准备步骤。`baseline` 是固定提交的只读检出，`moongettext-dep-fb030f6` 是 Git 从该提交原样导出的编译输入。分开这两个目录可保留只读证据，也给 Moon 的嵌入规则提供输出位置。
+下面用改名后的模块路径复跑同一消费者测试。请从仓外空目录克隆已包含改名提交的仓库。若改名提交仍在本地，将克隆源换成本地仓库路径。`baseline` 是只读检出，`moonmo-dep` 是从该检出的 HEAD 原样导出的编译输入。复核固定 CODE_SHA 时，使用[改名前的原始步骤](https://github.com/LP-XXX/moonmo/blob/456b90d171687780fbc9e36d4ec64474efd674fb/docs/submission-check.md#3-外部-moonpug-消费验收)。
 
 ```sh
-git clone https://github.com/LP-XXX/moongettext.git baseline
-git -C baseline checkout --detach fb030f6
+git clone https://github.com/LP-XXX/moonmo.git baseline
 git -C baseline archive --format=tar -o ../source.tar HEAD
-mkdir moongettext-dep-fb030f6
-tar -xf source.tar -C moongettext-dep-fb030f6
+mkdir moonmo-dep
+tar -xf source.tar -C moonmo-dep
 mkdir consumer
 cd consumer
 cp ../baseline/fixtures/mo/fr_le.mo .
@@ -70,7 +69,7 @@ cp ../baseline/fixtures/mo/ru_le.mo .
 **moon.work**
 
 ```text
-members = [".", "../moongettext-dep-fb030f6", "../moongettext-dep-fb030f6/adapters/moonpug"]
+members = [".", "../moonmo-dep", "../moonmo-dep/adapters/moonpug"]
 ```
 
 **moon.mod**
@@ -80,8 +79,8 @@ name = "judge/consumer"
 version = "0.1.0"
 
 import {
-  "moongettext@0.1.0",
-  "moongettext/adapters/moonpug@0.1.0",
+  "LP-XXX/moonmo@0.1.0",
+  "LP-XXX/moonmo/adapters/moonpug@0.1.0",
   "moonbitstack/moonpug@0.2.1",
 }
 ```
@@ -90,8 +89,8 @@ import {
 
 ```text
 import {
-  "moongettext",
-  "moongettext/adapters/moonpug" @adapter,
+  "LP-XXX/moonmo",
+  "LP-XXX/moonmo/adapters/moonpug" @adapter,
   "moonbitstack/moonpug" @pug,
 } for "test"
 
@@ -105,7 +104,7 @@ dev_build(rule: "embed-ru", input: "ru_le.mo", output: "ru_generated_test.mbt")
 
 ```moonbit
 fn fixed(bytes : Bytes, expected : Array[String]) -> Unit raise {
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   let env = @pug.Env::new(translate=@adapter.make_translator(cat))
   let sources = [
     "{% trans %}Ready{% endtrans %}",
@@ -130,11 +129,11 @@ test "Russian catalog" {
 }
 
 test "switch catalogs after compiling" {
-  let active = Ref(@moongettext.Catalog::from_bytes(fr))
+  let active = Ref(@moonmo.Catalog::from_bytes(fr))
   let env = @pug.Env::new(translate=@adapter.make_switchable_translator(active))
   let ready = env.compile("{% trans %}Ready{% endtrans %}", format=@pug.text)
   assert_eq(ready.render_values({}), "Lanterne prête 🏮")
-  active.val = @moongettext.Catalog::from_bytes(ru)
+  active.val = @moonmo.Catalog::from_bytes(ru)
   assert_eq(ready.render_values({}), "Фонарь готов 🏮")
 }
 ```
@@ -158,8 +157,8 @@ test "switch catalogs after compiling" {
 从可写空目录逐行执行。两次均从 GitHub 匿名克隆，目标目录事前不存在；首次运行计分牌前没有 `_build` 或 `.mooncakes`，每次使用独立的空构建缓存路径。两次检出的 HEAD 都等于第 1 节的完整 SHA。
 
 ```sh
-git clone https://github.com/LP-XXX/moongettext.git moongettext-eval
-cd moongettext-eval
+git clone https://github.com/LP-XXX/moonmo.git moonmo-eval
+cd moonmo-eval
 git checkout fb030f6
 moon version --all
 moon run --target wasm-gc examples/scoreboard
@@ -167,8 +166,8 @@ moon run --target wasm-gc examples/scoreboard
 
 | 命令 | 常规 PATH（秒） | 隐藏 Python/msgfmt（秒） |
 | --- | ---: | ---: |
-| `git clone https://github.com/LP-XXX/moongettext.git moongettext-eval` | 2.203400 | 2.365000 |
-| `cd moongettext-eval` | 0.000128 | 0.000099 |
+| `git clone https://github.com/LP-XXX/moonmo.git moonmo-eval` | 2.203400 | 2.365000 |
+| `cd moonmo-eval` | 0.000128 | 0.000099 |
 | `git checkout fb030f6` | 0.082700 | 0.074500 |
 | `moon version --all` | 0.077900 | 0.070300 |
 | `moon run --target wasm-gc examples/scoreboard` | 1.000300 | 1.077100 |

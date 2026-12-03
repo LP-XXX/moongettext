@@ -1,6 +1,6 @@
 # moonpug 翻译回调实测
 
-2026-12-03 在 Windows x64 上运行。根模块 `moongettext` 只使用标准库。独立模块 [moonpug_check](../spikes/moonpug_check/) 使用 `moon add moonbitstack/moonpug` 安装了 0.2.1。以下结果来自 [探针源码](../spikes/moonpug_check/translate_test.mbt) 的实际渲染和断言。
+2026-12-03 在 Windows x64 上运行。根模块 `LP-XXX/moonmo` 只使用标准库。独立模块 [moonpug_check](../spikes/moonpug_check/) 使用 `moon add moonbitstack/moonpug` 安装了 0.2.1。以下结果来自 [探针源码](../spikes/moonpug_check/translate_test.mbt) 的实际渲染和断言。
 
 ## 环境与复现
 

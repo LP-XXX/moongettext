@@ -4,7 +4,7 @@ test "GNU little-endian, big-endian and hashless catalogs answer identically" {
     "Content-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n" +
     "Plural-Forms: nplurals=2; plural=(n > 1);\n"
   for bytes in [fr_le, fr_be, fr_nohash] {
-    let catalog = @moongettext.Catalog::from_bytes(bytes)
+    let catalog = @moonmo.Catalog::from_bytes(bytes)
     assert_eq(catalog.len(), 6)
     assert_eq(catalog.try_gettext(""), Some(header))
     assert_eq(catalog.gettext(""), header)
@@ -29,7 +29,7 @@ test "decode basic lookups from all five GNU locale fixtures" {
       (ru_le, "Фонарь готов 🏮"),
       (pl_nohash, "Latarnia gotowa 🏮"),
     ] {
-    let catalog = @moongettext.Catalog::from_bytes(bytes)
+    let catalog = @moonmo.Catalog::from_bytes(bytes)
     assert_eq(catalog.try_gettext("Ready"), Some(expected))
   }
 }
@@ -37,7 +37,7 @@ test "decode basic lookups from all five GNU locale fixtures" {
 ///|
 test "both byte orders preserve an explicit empty translation" {
   for bytes in [explicit_empty_le, explicit_empty_be] {
-    let catalog = @moongettext.Catalog::from_bytes(bytes)
+    let catalog = @moonmo.Catalog::from_bytes(bytes)
     assert_eq(catalog.len(), 3)
     assert_eq(catalog.try_gettext("blank"), Some(""))
     assert_eq(catalog.gettext("blank"), "")
@@ -48,7 +48,7 @@ test "both byte orders preserve an explicit empty translation" {
 
 ///|
 test "binary search reaches the final context-qualified key" {
-  let catalog = @moongettext.Catalog::from_bytes(fr_nohash)
+  let catalog = @moonmo.Catalog::from_bytes(fr_nohash)
   assert_eq(catalog.try_gettext("menu\u0004Open"), Some("Ouvrir la carte"))
   assert_eq(catalog.try_gettext("status\u0004Open"), Some("Carte ouverte"))
   assert_eq(catalog.try_gettext("status\u0004Ope"), None)

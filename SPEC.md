@@ -1,6 +1,6 @@
-# MoonGettext 规格说明书（SPEC v1.1）
+# moonmo 规格说明书（SPEC v1.1）
 
-- **项目名称**：MoonGettext
+- **项目名称**：moonmo
 - **赛事**：MoonBit 黑客松 2026 · 12 月赛季
 - **定位**：面向 MoonBit 多目标运行环境（Native + Wasm）的纯 MoonBit 轻量级 GNU gettext 国际化运行时
 - **协作分工**：规划方（规格与验收口径）/ Codex（实现与测试闭环）/ 参赛者（仓库管理、里程碑验收与评委答辩）
@@ -12,7 +12,7 @@
 
 ### 1.1 一句话定位
 
-MoonGettext 是一个**零外部依赖、纯 MoonBit 实现、输入仅为 `Bytes`** 的 GNU gettext `.mo` 运行时库，提供二进制目录解析、对齐 GNU 语义的翻译查找（普通 / 上下文 / 复数）及独立复数表达式引擎，并通过可插拔适配层对接平台文件系统与模板引擎 `moonbitstack/moonpug`，在 Native 与 Wasm 目标上输出完全一致的结果。
+moonmo 是一个**零外部依赖、纯 MoonBit 实现、输入仅为 `Bytes`** 的 GNU gettext `.mo` 运行时库，提供二进制目录解析、对齐 GNU 语义的翻译查找（普通 / 上下文 / 复数）及独立复数表达式引擎，并通过可插拔适配层对接平台文件系统与模板引擎 `moonbitstack/moonpug`，在 Native 与 Wasm 目标上输出完全一致的结果。
 
 ### 1.2 核心立项依据
 
@@ -72,7 +72,7 @@ flowchart TD
 > 说明：包清单文件名（`moon.pkg.json` 或 `moon.pkg`）以开工时本地 `moon new` 工具链版本生成的标准格式为准。
 
 ```text
-moongettext/
+moonmo/
 ├── moon.mod                       # 模块清单（Apache-2.0，无核心外部依赖）
 ├── README.md                      # 架构、API、5分钟复现指令、评委技术选型说明
 ├── THIRD_PARTY_NOTICES.md         # 外部参考/翻译资产来源与许可证声明
@@ -159,7 +159,7 @@ moongettext/
 | **3. 原文回退（Source Fallback）** | 仅在“未收录”分支触发 | 不做回退，原样返回 `None`，把回退决策留给调用方（如 `moonpug` 或 fallback 链） | 返回对应的源字符串 | 严禁把 `Some("")` 当作未命中去触发回退 |
 | **特殊键 `msgid == ""`** | 索引 0 的元数据头条目 | `try_gettext("")` 返回 `Some(raw_header)`（若存在头） | `gettext("")` 返回原始 header 文本（对齐 GNU/Python） | 文档明确警示业务勿查 `""`；另提供结构化 `metadata()` API |
 
-> **细微差异备忘（普通查复数条目）**：若调用 `gettext("apple")` 查询一个在 `.mo` 中以 `apple\0apples` 存储的复数条目，GNU `libintl` 返回 `msgstr[0]`，Python `GNUTranslations` 返回 `msgstr[plural(1)]`。对标准语言（英/法/俄/波/中/日）`plural(1) == 0`，两者一致；若遇到极罕见自定义公式使 `plural(1) != 0`，MoonGettext 默认对齐 Python Oracle（取 `plural(1)` 并在越界时回落 `forms[0]`），同时在文档中明确标注该行为。
+> **细微差异备忘（普通查复数条目）**：若调用 `gettext("apple")` 查询一个在 `.mo` 中以 `apple\0apples` 存储的复数条目，GNU `libintl` 返回 `msgstr[0]`，Python `GNUTranslations` 返回 `msgstr[plural(1)]`。对标准语言（英/法/俄/波/中/日）`plural(1) == 0`，两者一致；若遇到极罕见自定义公式使 `plural(1) != 0`，moonmo 默认对齐 Python Oracle（取 `plural(1)` 并在越界时回落 `forms[0]`），同时在文档中明确标注该行为。
 
 ---
 
@@ -344,18 +344,18 @@ pub suberror FsLoadError {
   CatalogError(GettextError)
 } derive(Show)
 
-pub fn load_catalog_from_file(path : String) -> @moongettext.Catalog raise FsLoadError
+pub fn load_catalog_from_file(path : String) -> @moonmo.Catalog raise FsLoadError
 ```
 
 ```moonbit
 // adapters/moonpug/adapter.mbt（moonpug 0.2.1，固定目录）
 pub fn make_translator(
-  catalog : @moongettext.Catalog,
+  catalog : @moonmo.Catalog,
 ) -> (String, String?, Int32?) -> String?
 
 /// 每次回调读取 active.val；同一 Env 和已编译模板可在普通渲染间切换目录
 pub fn make_switchable_translator(
-  active : Ref[@moongettext.Catalog],
+  active : Ref[@moonmo.Catalog],
 ) -> (String, String?, Int32?) -> String?
 ```
 
@@ -470,13 +470,13 @@ pub suberror GettextError {
 
 ### 5.2 验证结果 → API 设计决策分支表
 
-| 问题 | 可能验证结果 | 对 MoonGettext API 与适配层的直接影响 |
+| 问题 | 可能验证结果 | 对 moonmo API 与适配层的直接影响 |
 | :--- | :--- | :--- |
 | **Q1 (`Int32?`)** | **分支 A**：确为复数数量，且可能传入负数 | 适配层对 `Some(n)` 做边界定义：`n >= 0` 转 `n.to_uint64()` 调 `try_ngettext_checked`；`n < 0` 在适配层明确策略（对齐 Python 取绝对值或返回 `None` 回退，写入 README 与测试）。 |
-| | **分支 B**：非复数数量（或仅单数调用） | 适配层忽略或仅按实际语义映射；在演示中分别展示 `moonpug` 单数渲染 + MoonGettext 独立复数查询。 |
+| | **分支 B**：非复数数量（或仅单数调用） | 适配层忽略或仅按实际语义映射；在演示中分别展示 `moonpug` 单数渲染 + moonmo 独立复数查询。 |
 | **Q2 (上下文 & 复数 & 无 `msgid_plural`)** | **分支 A**：`moonpug` 仅传 `msgid`（不含 `msgid_plural`），复数回退靠 `None` | **验证了本 SPEC 3.3 的关键设计**：核心库**必须**保留不要求 `msgid_plural` 的 `try_ngettext_checked(msgid, n)` 与 `try_npgettext_checked(ctx, msgid, n)`，由 MO 键前缀匹配直接定位复数译文！ |
 | | **分支 B**：`moonpug` 将 `msgid\0msgid_plural` 拼在首参传入 | 适配层按 `\0` 拆出 `msgid` 查表；若未命中按 Q3 决定返回 `None` 还是本地回退。 |
-| | **分支 C**：`{% trans %}` 仅支持单数，不支持上下文或复数 | 适配层按实际支持子集对接；在演示和 README 中诚实注明 `moonpug` 当前版本边界，并通过直接调用 MoonGettext 展示完整 `pgettext`/`npgettext` 能力。 |
+| | **分支 C**：`{% trans %}` 仅支持单数，不支持上下文或复数 | 适配层按实际支持子集对接；在演示和 README 中诚实注明 `moonpug` 当前版本边界，并通过直接调用 moonmo 展示完整 `pgettext`/`npgettext` 能力。 |
 | **Q3 (`None` 回退与 `Some("")`)** | **分支 A**：返回 `None` 时 `moonpug` 自动回退模板原文，且 `Some("")` 输出空串 | **最理想形态**：适配层**必须调用 `try_*`（而非 `gettext`）**！未收录返回 `None` 交由 `moonpug` 回退，显式空译文返回 `Some("")` 保持 GNU 语义不丢失。 |
 | | **分支 B**：返回 `None` 会报错/输出空白（由回调兜底） | 适配层提供选项 `fallback_to_msgid : Bool`，默认改走 `gettext`/`pgettext` 兜底，但仍在文档中区分核心库 `try_*` 语义。 |
 | **Q4 (`domain`)** | **分支 A**：`moonpug` 不区分 domain | v1 **不引入** `DomainRegistry`，保持 `Catalog` 轻量聚焦（避免过度设计）。 |
@@ -531,8 +531,8 @@ pub suberror GettextError {
 2. **Oracle 2（语义对照基准：Python `gettext.GNUTranslations`）**：
    - `scripts/oracle_diff.py` 定义统一的查询清单（每语言覆盖普通、上下文、全部测试 `n` 值的复数与上下文复数、缺失键、显式空译文）。
    - 用 Python `gettext.GNUTranslations(open(mo_path, "rb"))` 执行全部查询，输出规范化黄金 JSON 到 `fixtures/oracle/golden.json`。
-   - MoonGettext 的测试/验证程序在 **Native** 与 **Wasm** 上分别执行完全相同的查询集，产出相同结构 JSON，由 `oracle_diff.py --check`（及 MoonBit 内置断言测试）逐条比对，**要求差异数为 0**。
-   - 对 MoonGettext 比 Python 更严格的防御项（例如：拒绝 `ISO-8859-1`、拒绝乱序表、拒绝无 NUL 终止符、严格报告 `InvalidPluralIndex`），在独立测试组中明确记录为“严格安全增强项”。
+   - moonmo 的测试/验证程序在 **Native** 与 **Wasm** 上分别执行完全相同的查询集，产出相同结构 JSON，由 `oracle_diff.py --check`（及 MoonBit 内置断言测试）逐条比对，**要求差异数为 0**。
+   - 对 moonmo 比 Python 更严格的防御项（例如：拒绝 `ISO-8859-1`、拒绝乱序表、拒绝无 NUL 终止符、严格报告 `InvalidPluralIndex`），在独立测试组中明确记录为“严格安全增强项”。
 
 ### 6.3 官方翻译资产许可证核查与处置方案（专项任务）
 
@@ -543,7 +543,7 @@ pub suberror GettextError {
   2. Milestone 1 设立专项 Issue（`#04`）：拉取并人工阅读 `moonbitlang/moonbit-docs` 的 `LICENSE` 文件与目标 `.po` 文件头声明，形成书面核查记录。
   3. **两分支处置**：
      - **分支 1（确认开源兼容且允许再分发）**：只精选少量代表性片段或经授权文件，在 `THIRD_PARTY_NOTICES.md` 与 `fixtures/README.md` 写明仓库 URL、精确 Commit SHA、文件路径、版权归属与完整许可证。
-     - **分支 2（存在 All Rights Reserved 或再分发不确定性）**：本仓库内所有提交的 `.po`/`.mo` 夹具**100% 为本项目原创编写（Apache-2.0）**；同时提供 `scripts/verify_external_mo.py --po <path_to_docs_po>`，支持评委或开发者在本地指向 `moonbit-docs` 的真实 `.po`，现场编译为临时 `.mo` 后用 MoonGettext 与 Python `GNUTranslations` 做全量逐条对照验证，不向仓库提交任何第三方受限文本。
+     - **分支 2（存在 All Rights Reserved 或再分发不确定性）**：本仓库内所有提交的 `.po`/`.mo` 夹具**100% 为本项目原创编写（Apache-2.0）**；同时提供 `scripts/verify_external_mo.py --po <path_to_docs_po>`，支持评委或开发者在本地指向 `moonbit-docs` 的真实 `.po`，现场编译为临时 `.mo` 后用 moonmo 与 Python `GNUTranslations` 做全量逐条对照验证，不向仓库提交任何第三方受限文本。
 
 ---
 
@@ -558,7 +558,7 @@ pub suberror GettextError {
 | **Step 1** | 加载真实 GNU `msgfmt` 编译的 `.mo` 文件（LE & BE） | 打印文件字节序、Revision `0.0`、条目数、Charset `UTF-8`、`Plural-Forms` 规则 |
 | **Step 2** | 执行普通翻译与上下文翻译（含缺失回退与显式空译文对比） | 清晰对比展示：`gettext` 命中、`pgettext("menu", "Open")` vs `pgettext("status", "Open")`、`try_gettext` 缺失返回 `None` vs 显式空译文返回 `Some("")` |
 | **Step 3** | 执行多语言复数翻译（`en` / `fr` / `ru` / `pl`） | 表格化打印关键 `n`（如 `0, 1, 2, 5, 11, 21`）在四国语言下的复数索引与译文结果 |
-| **Step 4** | 运行 `moonpug` 模板渲染（接入 MoonGettext 翻译回调 + 切换语言） | 输出同一份模板在 `en` 与 `zh`/`ru` 下的完整渲染 HTML/文本结果 |
+| **Step 4** | 运行 `moonpug` 模板渲染（接入 moonmo 翻译回调 + 切换语言） | 输出同一份模板在 `en` 与 `zh`/`ru` 下的完整渲染 HTML/文本结果 |
 | **Step 5** | Native 与 Wasm 双目标一致性比对 | 分别在 `--target native` 和 `--target wasm-gc`（或 `wasm`）运行同一核心验证集并对比输出，打印 `NATIVE == WASM: PASS (0 diffs)` |
 | **Step 6** | 运行完整自动化测试套件（含异常文件测试 + 可选 Python Oracle 差分） | `moon test --target native` 全绿 + `moon test --target wasm-gc` 全绿；若本机存在 `python3`，自动执行 `oracle_diff.py --check` 打印 `ORACLE DIFF: PASS (0 diffs)` |
 
@@ -604,7 +604,7 @@ pub suberror GettextError {
 | :--- | :--- | :---: | :--- |
 | **#13** | 实现 `fs/` 平台文件读取适配子包 | Codex | 基于 `moonbitlang/x/fs` 实现 `load_catalog_from_file`，确认不污染核心包零依赖属性与 Wasm 编译 |
 | **#14** | 实现 `adapters/moonpug/` 集成适配层与模板单测 | Codex | 按 Spike v1.1 结论对接 `translate` 回调，测试 `{% trans %}`、缺失回退、显式空译文与语言切换 |
-| **#15** | 落地 Python `GNUTranslations` 双重 Oracle 差分框架 | Codex | `scripts/oracle_diff.py` 生成黄金 JSON，MoonGettext 逐条输出并比对，达成 0 差异且接入 CI |
+| **#15** | 落地 Python `GNUTranslations` 双重 Oracle 差分框架 | Codex | `scripts/oracle_diff.py` 生成黄金 JSON，moonmo 逐条输出并比对，达成 0 差异且接入 CI |
 | **#16** | Native 与 Wasm 双目标构建验证与输出一致性比对 | Codex | `moon test --target native` 与 `moon test --target wasm-gc`（及 `wasm`）全绿；双目标运行核心查询输出字节级一致 |
 
 ### Milestone 4（Week 4 / Day 22–28）：边界收口、5 分钟验收链与发布

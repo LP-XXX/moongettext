@@ -1,4 +1,4 @@
-"""Regenerate the golden queries, or check both GNUTranslations and MoonGettext."""
+"""Regenerate the golden queries, or check both GNUTranslations and moonmo."""
 
 import argparse
 import gettext

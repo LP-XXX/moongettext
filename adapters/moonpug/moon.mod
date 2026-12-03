@@ -1,8 +1,8 @@
-name = "moongettext/adapters/moonpug"
+name = "LP-XXX/moonmo/adapters/moonpug"
 
 version = "0.1.0"
 
 import {
-  "moongettext@0.1.0",
+  "LP-XXX/moonmo@0.1.0",
   "moonbitstack/moonpug@0.2.1",
 }

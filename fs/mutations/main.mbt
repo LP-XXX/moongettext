@@ -1,7 +1,7 @@
 ///|
 /// The framing is test transport. A trap or unexpected error fails the process.
 fn exercise(bytes : Bytes) -> String raise {
-  let cat = @moongettext.Catalog::from_bytes(bytes) catch {
+  let cat = @moonmo.Catalog::from_bytes(bytes) catch {
     Mo(_) | Plural(_) as err => return "\{err}"
     other => raise other
   }

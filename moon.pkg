@@ -1,6 +1,6 @@
 import {
-  "moongettext/mo",
-  "moongettext/plural",
+  "LP-XXX/moonmo/mo",
+  "LP-XXX/moonmo/plural",
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",
 }

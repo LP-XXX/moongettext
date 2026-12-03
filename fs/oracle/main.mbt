@@ -22,7 +22,7 @@ fn nullable(value : String?) -> Json {
 }
 
 ///|
-fn lookup(cat : @moongettext.Catalog, query : Array[Json]) -> Json raise {
+fn lookup(cat : @moonmo.Catalog, query : Array[Json]) -> Json raise {
   match query {
     [String("metadata")] => {
       let m = cat.metadata()
@@ -59,9 +59,7 @@ fn lookup(cat : @moongettext.Catalog, query : Array[Json]) -> Json raise {
 }
 
 ///|
-fn checked_result(
-  f : () -> String? raise @moongettext.GettextError,
-) -> Json raise {
+fn checked_result(f : () -> String? raise @moonmo.GettextError) -> Json raise {
   let hit = f() catch {
     Plural(DivisionByZero) => return "DivisionByZero"
     Plural(InvalidPluralIndex(..)) => return "InvalidPluralIndex"
@@ -79,9 +77,7 @@ fn evaluate(fixtures : String, plan : Array[Case]) -> Array[Case] raise {
   for row in plan {
     if previous != row.file {
       let bytes = @files.read_file_to_bytes(fixtures + "/" + row.file)
-      catalog = Some(@moongettext.Catalog::from_bytes(bytes)) catch {
-        _ => None
-      }
+      catalog = Some(@moonmo.Catalog::from_bytes(bytes)) catch { _ => None }
       previous = row.file
     }
     let value : Json = match row.query {

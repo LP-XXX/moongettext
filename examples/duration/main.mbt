@@ -1,6 +1,6 @@
 ///|
 fn duration(bytes : Bytes, minutes : UInt64) -> String raise {
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   let hours = minutes / 60
   let remainder = minutes % 60
   let h = cat

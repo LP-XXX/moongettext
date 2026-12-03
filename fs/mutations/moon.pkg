@@ -1,7 +1,7 @@
 import {
-  "moongettext",
-  "moongettext/mo",
-  "moongettext/plural",
+  "LP-XXX/moonmo",
+  "LP-XXX/moonmo/mo",
+  "LP-XXX/moonmo/plural",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/x/fs" @files,
   "moonbitlang/core/env",

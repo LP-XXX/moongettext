@@ -43,7 +43,7 @@ test "large sorted catalog retains folded plural metadata and long emoji slots" 
   image.write_bytesview(payload.to_bytes())
   let bytes = image.to_bytes()
   assert_true(bytes.length() > 16 * 1024 * 1024)
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   assert_eq(cat.len(), count)
   assert_eq(cat.gettext(""), header)
   assert_eq(

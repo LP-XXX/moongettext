@@ -4,7 +4,7 @@
 #derive(@debug.Debug)
 pub suberror FsLoadError {
   IoError(path~ : String, message~ : String)
-  CatalogError(@moongettext.GettextError)
+  CatalogError(@moonmo.GettextError)
 }
 
 ///|
@@ -19,11 +19,11 @@ pub impl Show for FsLoadError with fn output(self, logger) {
 /// Example: `@fs.load_catalog_from_file("fr.mo")`.
 pub fn load_catalog_from_file(
   path : String,
-) -> @moongettext.Catalog raise FsLoadError {
+) -> @moonmo.Catalog raise FsLoadError {
   let bytes = @files.read_file_to_bytes(path) catch {
     IOError(message) => raise IoError(path~, message~)
   }
-  @moongettext.Catalog::from_bytes(bytes) catch {
+  @moonmo.Catalog::from_bytes(bytes) catch {
     err => raise CatalogError(err)
   }
 }

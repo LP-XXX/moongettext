@@ -1,6 +1,6 @@
-# MoonGettext API
+# moonmo API
 
-本页对应 SPEC v1.1 第 3、4 节。应用通常只需导入根包 `moongettext`。目录构建接收调用方提供的 `Bytes`，查询在内存中完成。核心支持 native、wasm 和 wasm-gc。[冻结规格](../SPEC.md)
+本页对应 SPEC v1.1 第 3、4 节。应用通常只需导入根包 `LP-XXX/moonmo`。目录构建接收调用方提供的 `Bytes`，查询在内存中完成。核心支持 native、wasm 和 wasm-gc。[冻结规格](../SPEC.md)
 
 ## 构建目录与读取元数据
 
@@ -26,8 +26,8 @@
 `cat.gettext("")` 可读取已存储的原始元数据头，结构化字段可通过 `cat.metadata()` 获取。普通查询命中复数条目时选择 `plural(1)`，遇到无效或缺失的槽时尝试槽 0。数量只参与选槽，占位符由调用方替换。例如以下函数接收教程里的法语目录字节，传入 2 可得到 `2 tâches restantes`。[入门教程](tutorial.md)
 
 ```moonbit
-fn remaining(bytes : Bytes, n : UInt64) -> String raise @moongettext.GettextError {
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+fn remaining(bytes : Bytes, n : UInt64) -> String raise @moonmo.GettextError {
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   cat.ngettext("{n} task left", "{n} tasks left", n).replace(old="{n}", new=n.to_string())
 }
 ```
@@ -36,9 +36,9 @@ fn remaining(bytes : Bytes, n : UInt64) -> String raise @moongettext.GettextErro
 
 | 包与入口 | 用途 |
 | --- | --- |
-| `moongettext/mo` 的 `parse_mo(bytes : Bytes) -> MoFile raise MoError` | 校验头、表范围、NUL、键顺序和编码。返回的 `MoFile` 包含 `MoHeader`（含 `Endianness`、版本、条目数和表位置）、按键排序的 `Array[RawEntry]`，以及含原始头和字段映射的 `MoMetadata`。 |
+| `LP-XXX/moonmo/mo` 的 `parse_mo(bytes : Bytes) -> MoFile raise MoError` | 校验头、表范围、NUL、键顺序和编码。返回的 `MoFile` 包含 `MoHeader`（含 `Endianness`、版本、条目数和表位置）、按键排序的 `Array[RawEntry]`，以及含原始头和字段映射的 `MoMetadata`。 |
 | `RawEntry` | `key_bytes` 保存截至首个 NUL 的键，可能含上下文分隔字节。`plural_orig_bytes` 保存可选的复数原文。`trans_bytes` 保存译文字节，多个槽由 NUL 分隔。 |
-| `moongettext/plural` 的 `parse_expr(input : String) -> PluralExpr raise PluralError` | 解析独立表达式。`PluralExpr` 的节点包括变量 n、无符号字面量、`UnaryOp`、`BinaryOp` 和三元条件。 |
+| `LP-XXX/moonmo/plural` 的 `parse_expr(input : String) -> PluralExpr raise PluralError` | 解析独立表达式。`PluralExpr` 的节点包括变量 n、无符号字面量、`UnaryOp`、`BinaryOp` 和三元条件。 |
 | `expr.eval(n : UInt64) -> UInt64 raise PluralError` | 对语法树求值。逻辑与、逻辑或以及三元条件按短路语义选择分支。 |
 | `PluralRule::parse(header_value : String) -> PluralRule raise PluralError` | 解析完整的 `nplurals=…; plural=…;` 字段值，槽数取值为 1 至 64。规则保存 `nplurals`、`expr` 和 `source`。 |
 | `PluralRule::default_germanic() -> PluralRule`、`rule.eval_index(n : UInt64) -> Int32 raise PluralError` | 前者创建默认规则，后者求值并校验索引在 `0..<nplurals` 范围内。 |
@@ -47,7 +47,7 @@ fn remaining(bytes : Bytes, n : UInt64) -> String raise @moongettext.GettextErro
 
 ## 可选适配包
 
-- `moongettext/fs` 提供 `load_catalog_from_file(path : String) -> Catalog raise FsLoadError`，用于具备文件系统的宿主。读取失败返回带路径和原因的 `IoError`，目录校验失败返回包装 `GettextError` 的 `CatalogError`。
-- `moongettext/adapters/moonpug` 提供 `make_translator(catalog : Catalog)` 和 `make_switchable_translator(active : Ref[Catalog])`。两者都返回 `(String, String?, Int32?) -> String?`，参数依次为消息、上下文、数量。固定版本捕获传入目录，可切换版本每次查询读取 `active.val`。缺失、负数或严格查询错误返回 `None`，由模板回退。命中空译文返回 `Some("")`。[模板接入示例](../examples/demo/main.mbt)
+- `LP-XXX/moonmo/fs` 提供 `load_catalog_from_file(path : String) -> Catalog raise FsLoadError`，用于具备文件系统的宿主。读取失败返回带路径和原因的 `IoError`，目录校验失败返回包装 `GettextError` 的 `CatalogError`。
+- `LP-XXX/moonmo/adapters/moonpug` 提供 `make_translator(catalog : Catalog)` 和 `make_switchable_translator(active : Ref[Catalog])`。两者都返回 `(String, String?, Int32?) -> String?`，参数依次为消息、上下文、数量。固定版本捕获传入目录，可切换版本每次查询读取 `active.val`。缺失、负数或严格查询错误返回 `None`，由模板回退。命中空译文返回 `Some("")`。[模板接入示例](../examples/demo/main.mbt)
 
 在独立消费者中，可通过 Moon 工作区引入根模块和适配器。固定目录与运行时切换的完整配置、模板断言及只读检出办法见[外部 moonpug 消费验收](submission-check.md#3-外部-moonpug-消费验收)。

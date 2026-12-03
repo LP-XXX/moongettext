@@ -1,16 +1,18 @@
-# MoonGettext
+# moonmo
+
+**零依赖、经 GNU/Python 大规模差分与变异验证的生产级 .mo 只读运行时**
 
 [English](README-en.md)
 
-MoonGettext 是用纯 MoonBit 独立实现的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
+moonmo 是用纯 MoonBit 独立实现的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
 
 ## 评审验收入口
 
-固定参赛 CODE_SHA 为 [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)。实测 Moon/moonrun 0.1.20261126（ccd306a）、moonc v1.0.0-rc1+3c0520448。从空目录逐行运行，以下五条命令在本机耗时 3.3671 秒，含公开克隆与计分牌冷编译，本机已有注册表包缓存。
+固定参赛 CODE_SHA 为 [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)。实测 Moon/moonrun 0.1.20261126（ccd306a）、moonc v1.0.0-rc1+3c0520448。从空目录逐行运行，以下五条命令在本机耗时 3.3671 秒，含公开克隆与计分牌冷编译，本机已有注册表包缓存。
 
 ```sh
-git clone https://github.com/LP-XXX/moongettext.git moongettext-eval
-cd moongettext-eval
+git clone https://github.com/LP-XXX/moonmo.git moonmo-eval
+cd moonmo-eval
 git checkout fb030f6
 moon version --all
 moon run --target wasm-gc examples/scoreboard
@@ -42,11 +44,11 @@ moon fmt --check
 
 ### 2026 年 12 月赛季实质变更
 
-- 实现纯 MoonBit 的 MO revision 0.0 双字节序读取、独立复数求值和未收录、显式空值、命中译文三路语义。文件适配器与两种 moonpug 回调支持加载文件、固定目录和切换目录。 [b2014f1](https://github.com/LP-XXX/moongettext/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
-- 覆盖 29 门语言、36 份 PO、140 个夹具和三种 GNU 布局。每目标 17,612 条 Python 对照和 34 条 SPEC 策略检查均为零差异。 [83655e8](https://github.com/LP-XXX/moongettext/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
-- 种子 20261203 产生 3,000 个目录、111,772 次查询对照。96,000 个随机变异与 286,720 个逐夹具变异合计 382,720 个，三目标结果一致，零 panic。 [bfdd411](https://github.com/LP-XXX/moongettext/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
-- 优化普通查询热点，并用 100,000 条消息比较三目标。轮 4 的 native / wasm / wasm-gc 构建中位数为 143.11 / 133.86 / 89.23 ms，单数命中为 1,039.48 / 869.96 / 812.14 ns/次。 [710abfa](https://github.com/LP-XXX/moongettext/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moongettext/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
-- 交付三个三语应用、演示工具、中英 README、教程、API 参考及贡献指南。三目标测试各 105/105。 [4571719](https://github.com/LP-XXX/moongettext/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
+- 实现纯 MoonBit 的 MO revision 0.0 双字节序读取、独立复数求值和未收录、显式空值、命中译文三路语义。文件适配器与两种 moonpug 回调支持加载文件、固定目录和切换目录。 [b2014f1](https://github.com/LP-XXX/moonmo/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
+- 覆盖 29 门语言、36 份 PO、140 个夹具和三种 GNU 布局。每目标 17,612 条 Python 对照和 34 条 SPEC 策略检查均为零差异。 [83655e8](https://github.com/LP-XXX/moonmo/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
+- 种子 20261203 产生 3,000 个目录、111,772 次查询对照。96,000 个随机变异与 286,720 个逐夹具变异合计 382,720 个，三目标结果一致，零 panic。 [bfdd411](https://github.com/LP-XXX/moonmo/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
+- 优化普通查询热点，并用 100,000 条消息比较三目标。轮 4 的 native / wasm / wasm-gc 构建中位数为 143.11 / 133.86 / 89.23 ms，单数命中为 1,039.48 / 869.96 / 812.14 ns/次。 [710abfa](https://github.com/LP-XXX/moonmo/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moonmo/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
+- 交付三个三语应用、演示工具、中英 README、教程、API 参考及贡献指南。三目标测试各 105/105。 [4571719](https://github.com/LP-XXX/moonmo/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
 
 [Apache-2.0 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md) · [夹具来源](fixtures/README.md)
 
@@ -85,16 +87,16 @@ bash scripts/verify_all.sh
 
 从两个词条开始，依次练习加载、复数、换语言与回退。[入门教程](docs/tutorial.md)
 
-只看演示可运行 `moon run --target wasm-gc examples/demo`。要在自己的包中使用核心，可以将本仓库的根模块加入 Moon 工作区，在调用模块的 `moon.mod` 声明 `import { "moongettext@0.1.0" }`，并在调用包的 `moon.pkg` 声明 `import { "moongettext" }`。以下函数接受调用方提供的法语 MO 字节：
+只看演示可运行 `moon run --target wasm-gc examples/demo`。包在 Mooncakes 上架后，在调用方模块中运行 `moon add LP-XXX/moonmo` 即可添加依赖。使用本地源码时，将本仓库的根模块加入 Moon 工作区，在调用模块的 `moon.mod` 声明 `import { "LP-XXX/moonmo@0.1.0" }`。两种方式都需在调用包的 `moon.pkg` 声明 `import { "LP-XXX/moonmo" }`。以下函数接受调用方提供的法语 MO 字节：
 
 ```moonbit
-fn menu_label(bytes : Bytes) -> String raise @moongettext.GettextError {
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   cat.pgettext("menu", "Open")
 }
 ```
 
-传入 `fixtures/mo/fr_le.mo` 会得到 `Ouvrir la carte`。运行环境能读文件时也可使用 `moongettext/fs` 的 `load_catalog_from_file(path)`。Wasm 演示在构建时嵌入同一批 MO 字节。[演示源码](examples/demo/main.mbt)
+传入 `fixtures/mo/fr_le.mo` 会得到 `Ouvrir la carte`。运行环境能读文件时也可使用 `LP-XXX/moonmo/fs` 的 `load_catalog_from_file(path)`。Wasm 演示在构建时嵌入同一批 MO 字节。[演示源码](examples/demo/main.mbt)
 
 | 入口 | 调用约定 |
 | --- | --- |
@@ -157,7 +159,7 @@ moon run --target wasm-gc examples/wasm
 
 ```mermaid
 flowchart LR
-    accTitle: MoonGettext 模块依赖
+    accTitle: moonmo 模块依赖
     accDescr: 文件加载器与模板适配器依赖 Catalog，Catalog 依赖二进制读取器和独立复数引擎。
     fs["fs · 文件 → Bytes"] --> catalog
     pug["adapters/moonpug · 翻译回调"] --> catalog

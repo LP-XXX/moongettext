@@ -1,16 +1,18 @@
-# MoonGettext
+# moonmo
+
+**A zero-dependency, production-grade, read-only .mo runtime validated by large-scale GNU/Python differential and mutation testing**
 
 [中文版](README.md)
 
-MoonGettext is an independent implementation of the GNU gettext runtime in pure MoonBit. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate packages handle file loading and connect catalogs to moonpug.
+moonmo is an independent implementation of the GNU gettext runtime in pure MoonBit. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate packages handle file loading and connect catalogs to moonpug.
 
 ## Judging verification entry
 
-Submission CODE_SHA is [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae). Tested with Moon/moonrun 0.1.20261126 (ccd306a) and moonc v1.0.0-rc1+3c0520448. Start in an empty directory. The five commands took 3.3671 s here, including the public clone and cold scoreboard build, with the registry package cache populated.
+Submission CODE_SHA is [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae). Tested with Moon/moonrun 0.1.20261126 (ccd306a) and moonc v1.0.0-rc1+3c0520448. Start in an empty directory. The five commands took 3.3671 s here, including the public clone and cold scoreboard build, with the registry package cache populated.
 
 ```sh
-git clone https://github.com/LP-XXX/moongettext.git moongettext-eval
-cd moongettext-eval
+git clone https://github.com/LP-XXX/moonmo.git moonmo-eval
+cd moonmo-eval
 git checkout fb030f6
 moon version --all
 moon run --target wasm-gc examples/scoreboard
@@ -42,11 +44,11 @@ Each target passed 105/105 tests. All four warning checks and the formatting che
 
 ### December 2026 season changes
 
-- Implemented the pure MoonBit revision 0.0 reader for both byte orders, the plural evaluator, and missing, empty and translated lookup semantics. The file adapter and two moonpug callbacks support fixed and switchable catalogs. [b2014f1](https://github.com/LP-XXX/moongettext/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
-- Covered 29 languages, 36 PO files and 140 fixtures across three GNU layouts. Each target matched 17,612 Python results and 34 SPEC policy cases with zero differences. [83655e8](https://github.com/LP-XXX/moongettext/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
-- Seed 20261203 produced 3,000 catalogs and 111,772 query comparisons. The 96,000 random and 286,720 fixture mutations (382,720 total) agreed on all three targets with zero panics. [bfdd411](https://github.com/LP-XXX/moongettext/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
-- Optimized ordinary lookup and measured 100,000 messages. Round 4 construction medians were 143.11 / 133.86 / 89.23 ms and singular hits took 1,039.48 / 869.96 / 812.14 ns/query (native / wasm / wasm-gc). [710abfa](https://github.com/LP-XXX/moongettext/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moongettext/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
-- Delivered three trilingual apps and the demo tools, bilingual READMEs, tutorial, API reference and contribution guide. All three targets passed 105/105. [4571719](https://github.com/LP-XXX/moongettext/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
+- Implemented the pure MoonBit revision 0.0 reader for both byte orders, the plural evaluator, and missing, empty and translated lookup semantics. The file adapter and two moonpug callbacks support fixed and switchable catalogs. [b2014f1](https://github.com/LP-XXX/moonmo/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
+- Covered 29 languages, 36 PO files and 140 fixtures across three GNU layouts. Each target matched 17,612 Python results and 34 SPEC policy cases with zero differences. [83655e8](https://github.com/LP-XXX/moonmo/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
+- Seed 20261203 produced 3,000 catalogs and 111,772 query comparisons. The 96,000 random and 286,720 fixture mutations (382,720 total) agreed on all three targets with zero panics. [bfdd411](https://github.com/LP-XXX/moonmo/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
+- Optimized ordinary lookup and measured 100,000 messages. Round 4 construction medians were 143.11 / 133.86 / 89.23 ms and singular hits took 1,039.48 / 869.96 / 812.14 ns/query (native / wasm / wasm-gc). [710abfa](https://github.com/LP-XXX/moonmo/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moonmo/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
+- Delivered three trilingual apps and the demo tools, bilingual READMEs, tutorial, API reference and contribution guide. All three targets passed 105/105. [4571719](https://github.com/LP-XXX/moonmo/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
 
 [Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Fixture provenance](fixtures/README.md)
 
@@ -85,16 +87,16 @@ Project guides are in Chinese. [Judging record](docs/submission-check.md) · [Tu
 
 Follow a two-message catalog through loading, plural queries, language switching and fallback. [Step-by-step tutorial (Chinese)](docs/tutorial.md)
 
-Run `moon run --target wasm-gc examples/demo` for the demonstration. To use the core from your own package, include this repository's root module in your Moon workspace. Add `import { "moongettext@0.1.0" }` to the caller's `moon.mod` and `import { "moongettext" }` to its `moon.pkg`. This function takes the bytes of a French catalog.
+Run `moon run --target wasm-gc examples/demo` for the demonstration. Once the package is available on Mooncakes, run `moon add LP-XXX/moonmo` from the caller's module. To use local source, include this repository's root module in your Moon workspace and add `import { "LP-XXX/moonmo@0.1.0" }` to the caller's `moon.mod`. With either setup, add `import { "LP-XXX/moonmo" }` to its `moon.pkg`. This function takes the bytes of a French catalog.
 
 ```moonbit
-fn menu_label(bytes : Bytes) -> String raise @moongettext.GettextError {
-  let cat = @moongettext.Catalog::from_bytes(bytes)
+fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
+  let cat = @moonmo.Catalog::from_bytes(bytes)
   cat.pgettext("menu", "Open")
 }
 ```
 
-With `fixtures/mo/fr_le.mo` the result is `Ouvrir la carte`. On a target with filesystem access, `moongettext/fs` also provides `load_catalog_from_file(path)`. The Wasm demo embeds its MO bytes at build time. [Demo source](examples/demo/main.mbt)
+With `fixtures/mo/fr_le.mo` the result is `Ouvrir la carte`. On a target with filesystem access, `LP-XXX/moonmo/fs` also provides `load_catalog_from_file(path)`. The Wasm demo embeds its MO bytes at build time. [Demo source](examples/demo/main.mbt)
 
 | API | Behavior |
 | --- | --- |
@@ -157,7 +159,7 @@ Arrows point from caller to dependency. The file and template adapters use the r
 
 ```mermaid
 flowchart LR
-    accTitle: MoonGettext package dependencies
+    accTitle: moonmo package dependencies
     accDescr: File and template adapters use Catalog, which uses the binary reader and the plural engine.
     fs["fs · files to Bytes"] --> catalog
     pug["adapters/moonpug · translation callback"] --> catalog
@@ -191,7 +193,7 @@ In round 4, eight fresh processes per backend loaded the same 100,000-message MO
 
 GNU msgfmt omits untranslated PO entries. If the MO explicitly stores an empty translation, `try_gettext` returns `Some("")` and the convenience API returns an empty string. Missing entries and plural evaluation errors in convenience queries trigger source fallback. Source plurals select the singular only at `n == 1`. Use `metadata()` for structured headers and the empty message ID for the raw header.
 
-Ordinary lookup of a plural entry uses Python's `plural(1)` slot. GNU libintl uses slot 0, so a custom rule can produce different answers. MoonGettext tries slot 0 when its selected index is invalid or missing. Loading accepts revision 0.0 with UTF-8 or undeclared 7-bit ASCII. Lookup uses the sorted original table. If a hash table is present, the loader checks its bounds. [Frozen SPEC](SPEC.md) · [Design notes](docs/defense-notes.md)
+Ordinary lookup of a plural entry uses Python's `plural(1)` slot. GNU libintl uses slot 0, so a custom rule can produce different answers. moonmo tries slot 0 when its selected index is invalid or missing. Loading accepts revision 0.0 with UTF-8 or undeclared 7-bit ASCII. Lookup uses the sorted original table. If a hash table is present, the loader checks its bounds. [Frozen SPEC](SPEC.md) · [Design notes](docs/defense-notes.md)
 
 To check a local catalog, run `python scripts/verify_external_mo.py --mo /path/to/catalog.mo`. For PO input, use `--po /path/to/catalog.po` and optionally `--msgfmt` to locate the GNU tool. The script compares entries in a temporary directory. External assets stay on your machine.
 
