@@ -1,0 +1,34 @@
+# moonmo 申报事实核对包
+
+## 12/03 新增或变更
+
+| 事实 | 性质或状态 | 证据入口 | 核对时间（北京时间） |
+| --- | --- | --- | --- |
+| `LP-XXX/moonmo 0.1.0` 已上架，空目录 `moon add LP-XXX/moonmo@0.1.0` 后可运行普通查询、复数查询和未收录回退示例 | 注册表版本与消费者实测，运行退出 0 | [Mooncakes 0.1.0](https://mooncakes.io/docs/LP-XXX/moonmo@0.1.0) · [空目录消费记录](docs/evidence-index.md#发布与空目录消费记录) | 12/03 |
+| 轮 6 参赛 CODE_SHA 为 `0056b627e4c9828c79dff291a16f2212df0377cf`。四目标各 107/107、互操作 190/190、真实上游查询零差异 | 同 SHA 本地验收和互操作记录 | [被测提交](https://github.com/LP-XXX/moonmo/commit/0056b627e4c9828c79dff291a16f2212df0377cf) · [轮 6 证据](docs/evidence-index.md#被测版本与编译回归结果) | 12/03 |
+| `MoonBit tests` 的发布基线、Q3 报告、Q4 报告 run 分别为 `47070421110`、`47090152970`、`47095218640`，均 `success` | GitHub 实际 `head_sha` 依次为 `94b209ae0149bab159f1370c20475fe4b6278a1a`、`25a39d09d860c3099fd4150985be9e52f1aec2c3`、`baea16538fe1e1c328112319d1592813eb6369db` | [发布 run](https://github.com/LP-XXX/moonmo/actions/runs/47070421110) · [Q3 run](https://github.com/LP-XXX/moonmo/actions/runs/47090152970) · [Q4 run](https://github.com/LP-XXX/moonmo/actions/runs/47095218640) · [job 明细](docs/evidence-index.md#被测版本与编译回归结果) | 12/03 |
+| 轮 7 Q3 报告为 `25a39d09d860c3099fd4150985be9e52f1aec2c3`，完成 12/12 格、240 次独立进程启动尝试、0 次失败 | native、wasm-gc，每格 10/10 对的正式计时 | [正式报告与数据](https://github.com/LP-XXX/moonmo/blob/25a39d09d860c3099fd4150985be9e52f1aec2c3/docs/perf-round7.md#正式配对结果) | 12/03 |
+| 每个后端的 `正/零/负` 配对数均为两种复数查询各 10/0/0、普通查询 0/0/10、整页热渲染 7/0/3 | native、wasm-gc 均为 moonmo 复数稳定较快、Yan 普通查询稳定较快、整页未分辨稳定方向。整页为自建适配页，稳定门槛为 9/10 对 | [正式场景判定](https://github.com/LP-XXX/moonmo/blob/25a39d09d860c3099fd4150985be9e52f1aec2c3/docs/perf-round7.md#正式配对结果) | 12/03 |
+| native 普通热查询反向交叉约 161 次查询 | 模型估计，实测未确认 | [报告成本解释](https://github.com/LP-XXX/moonmo/blob/25a39d09d860c3099fd4150985be9e52f1aec2c3/docs/perf-round7.md#成本解释) | 12/03 |
+| 轮 7 Q4 从 19:00:57 至 19:07:21，公开路径 384.390 秒（6 分 24.390 秒），12/12 格、每格 10/10 对。重算偏差 0 | 满足十分钟计时阈值。整体封账「阻断」，十分钟验收未达成，因 `moon publish --dry-run` 对已存在的 0.1.0 返回 HTTP 409，Windows 退出码 4294967295。最后全绿基线 `94b209a` | [当次计时、重算与门槛](https://github.com/LP-XXX/moonmo/blob/baea16538fe1e1c328112319d1592813eb6369db/docs/perf-round7-q4.md) | 12/03 |
+| MoPress Book 搜索按钮英文与中文标签 | fork 集成验证已完成，已发出邀约，暂未收到回复（Issue 开放，0 条评论） | [固定版本与复现](docs/evidence-index.md#轮-8-对外记录) · [MoPress #3](https://github.com/biyuehu/mopress/issues/3) | 12/03 19:55:21 |
+| HexEditor CLI 搜索摘要中英文单复数，迁移新增 51 行、删除 1 行（排除生成目录） | fork 集成验证已完成，已发出邀约，暂未收到回复（Issue 开放，0 条评论） | [固定版本与复现](docs/evidence-index.md#轮-8-对外记录) · [HexEditor #2](https://github.com/R00TK17/moonbit-HexEditor/issues/2) | 12/03 19:55:21 |
+| tokencalc-mbt CLI 中文帮助标题及缺参提示 | fork 集成验证已完成，已发出邀约，暂未收到回复（Issue 开放，0 条评论） | [固定版本与复现](docs/evidence-index.md#轮-8-对外记录) · [tokencalc-mbt #1](https://github.com/xy200303/tokencalc-mbt/issues/1) | 12/03 19:55:21 |
+| YanFangNie/moongettext 已分享互操作矩阵 | 已公开评论，单独登记 | [Issue #2 评论](https://github.com/YanFangNie/moongettext/issues/2#issuecomment-7376408526) | 12/03 19:14:19 发布 |
+| B 计划 MoPress Book 仓外样板 | 仓外集成验证、尚未获上游合并。冷缓存、双语 HTML 和四张截图复验完成，本地 ZIP 的 12 项 SHA-256 校验通过 | [样板状态与归档摘要](docs/evidence-index.md#轮-8-对外记录) | 12/03 |
+
+## 截至 19:55:21 仍待核（北京时间）
+
+| 事实 | 性质或状态 | 证据入口 | 核对时间（北京时间） |
+| --- | --- | --- | --- |
+| 轮 6 参赛 CODE_SHA 的独立 Actions run | 精确 SHA 查询未取得 run。本地四目标验收已有记录 | [版本与 CI](docs/evidence-index.md#被测版本与编译回归结果) | 12/03 |
+| Q4 发布校验门槛 | 登记的运行返回 HTTP 409，尚无通过同一门槛的后续记录 | [Q4 封账](https://github.com/LP-XXX/moonmo/blob/baea16538fe1e1c328112319d1592813eb6369db/docs/perf-round7-q4.md#三档判定) | 12/03 |
+| Q4 当次新采样原始文件与完整执行日志 | 尚待公开归档。公开报告有 SHA-256 和轨迹摘要，Q3 正式原始数据已入库 | [Q4 当次记录](https://github.com/LP-XXX/moonmo/blob/baea16538fe1e1c328112319d1592813eb6369db/docs/perf-round7-q4.md) · [Q3 原始记录](https://github.com/LP-XXX/moonmo/blob/25a39d09d860c3099fd4150985be9e52f1aec2c3/bench/results/raw.jsonl) | 12/03 |
+| 三封邀约的维护者回复、公开采用及独立第三方复验回执 | 三封 Issue 均开放，各 0 条评论。独立采用及第三方复验待核 | [轮 8 对外记录](docs/evidence-index.md#轮-8-对外记录) | 12/03 19:55:21 |
+| MoPress Book 仓外样板 ZIP 的公开入口 | 归档已完成本地校验，公开 fork 提供原邀约复现入口 | [样板状态](docs/evidence-index.md#轮-8-对外记录) | 12/03 |
+
+## 用户待办
+
+- [ ] 飞书报名表填新仓 moonmo。
+- [ ] 赛事群昵称改为 LP-XXX。
+- [ ] 本人手写一页申报书。
