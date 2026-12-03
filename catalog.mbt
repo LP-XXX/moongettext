@@ -141,10 +141,58 @@ fn Catalog::find(self : Catalog, msgid : String) -> Translation? {
 }
 
 ///|
+fn is_ascii(s : String) -> Bool {
+  for i in 0..<s.length() {
+    if s.unsafe_get(i).to_int() >= 0x80 {
+      return false
+    }
+  }
+  true
+}
+
+///|
+fn compare_key_ascii(entry_key : Bytes, query : String) -> Int {
+  let entry_length = entry_key.length()
+  let query_length = query.length()
+  // An ASCII code unit has the same unsigned value as its single UTF-8 byte.
+  for i in 0..<entry_length.min(query_length) {
+    let order = entry_key.unsafe_get(i).to_int() - query.unsafe_get(i).to_int()
+    if order != 0 {
+      return order
+    }
+  }
+  entry_length - query_length
+}
+
+///|
+fn Catalog::find_ascii(self : Catalog, msgid : String) -> Translation? {
+  let mut low = 0
+  let mut high = self.messages.length()
+  while low < high {
+    let mid = low + (high - low) / 2
+    let entry = self.messages[mid]
+    let order = compare_key_ascii(entry.key, msgid)
+    if order == 0 {
+      return Some(entry.translation)
+    } else if order < 0 {
+      low = mid + 1
+    } else {
+      high = mid
+    }
+  }
+  None
+}
+
+///|
 /// Return None for a miss and Some("") for an empty hit. Ordinary plural hits select plural(1), with slot zero as fallback.
 /// Example: `cat.try_gettext("Ready")`.
 pub fn Catalog::try_gettext(self : Catalog, msgid : String) -> String? {
-  match self.find(msgid) {
+  let translation = if is_ascii(msgid) {
+    self.find_ascii(msgid)
+  } else {
+    self.find(msgid)
+  }
+  match translation {
     None => None
     Some(Singular(text)) => Some(text)
     Some(Forms(_, ordinary)) => Some(ordinary)
