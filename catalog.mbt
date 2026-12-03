@@ -1,7 +1,7 @@
 ///|
 priv enum Translation {
   Singular(String)
-  Forms(Array[String])
+  Forms(Array[String], String)
 }
 
 ///|
@@ -77,12 +77,17 @@ pub fn Catalog::from_bytes(bytes : Bytes) -> Catalog raise GettextError {
         e => raise Plural(e)
       }
   }
+  // Ordinary lookup of any plural entry uses the same plural(1) result.
+  let singular_index = rule.eval_index(1) catch { _ => 0 }
   let messages = file.entries.map(fn(entry) {
     // parse_mo validated the complete byte sequence and every NUL is a UTF-8 boundary.
     let text = @utf8.decode_lossy(entry.trans_bytes)
     let translation = match entry.plural_orig_bytes {
       None => Singular(text)
-      Some(_) => Forms(text.split("\u0000").map(s => s.to_owned()).to_array())
+      Some(_) => {
+        let forms = text.split("\u0000").map(s => s.to_owned()).to_array()
+        Forms(forms, forms.get(singular_index).unwrap_or(forms[0]))
+      }
     }
     { key: entry.key_bytes, translation, }
   })
@@ -126,13 +131,7 @@ pub fn Catalog::try_gettext(self : Catalog, msgid : String) -> String? {
   match self.find(msgid) {
     None => None
     Some(Singular(text)) => Some(text)
-    Some(Forms(forms)) => {
-      let index = self.rule.eval_index(1) catch { _ => 0 }
-      match forms.get(index) {
-        Some(text) => Some(text)
-        None => forms.get(0)
-      }
-    }
+    Some(Forms(_, ordinary)) => Some(ordinary)
   }
 }
 
@@ -171,7 +170,7 @@ fn Catalog::plural_lookup(
   msgid : String,
   n : UInt64,
 ) -> String? raise GettextError {
-  guard self.find(key) is Some(Forms(forms)) else { return None }
+  guard self.find(key) is Some(Forms(forms, _)) else { return None }
   let index = self.rule.eval_index(n) catch { e => raise Plural(e) }
   guard forms.get(index) is Some(form) else {
     raise PluralFormOutOfRange(
