@@ -2,3 +2,4 @@ _build/
 target/
 .mooncakes/
 scripts/__pycache__/
+pkg.generated.mbti

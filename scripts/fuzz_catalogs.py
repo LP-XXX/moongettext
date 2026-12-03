@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 
 from build_fixtures import image
-from oracle_diff import ROOT, TARGETS, differences
+from oracle_diff import ROOT, TARGETS, differences, run_target
 
 SEED = 20261203
 
@@ -89,8 +89,7 @@ def main():
         (root / "oracle/golden.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         for target in args.target or TARGETS:
             output = root / f"{target}.json"
-            subprocess.run(["moon", "run", "--target", target, "fs/oracle", "--", str(root),
-                            str(output)], check=True, cwd=ROOT)
+            run_target(target, output, root)
             if differences(rows, json.loads(output.read_bytes()), target):
                 raise SystemExit(f"{target}: differential failed, seed={args.seed}")
             print(f"{target}: seed={args.seed}, {args.catalogs} catalogs, {len(rows)} rows, 0 diffs",

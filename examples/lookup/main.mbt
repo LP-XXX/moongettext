@@ -14,8 +14,10 @@ fn main {
       @env.exit(1)
     }
   }
-  println(match context {
-    None => cat.gettext(msg)
-    Some(ctx) => cat.pgettext(ctx, msg)
-  })
+  println(
+    match context {
+      None => cat.gettext(msg)
+      Some(ctx) => cat.pgettext(ctx, msg)
+    },
+  )
 }

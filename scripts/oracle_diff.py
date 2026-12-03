@@ -97,9 +97,9 @@ def reference():
     return [row for path in paths for row in python_rows(path, reject)]
 
 
-def run_target(target, output):
+def run_target(target, output, fixtures=FIXTURES):
     subprocess.run(["moon", "run", "--target", target, "fs/oracle", "--",
-                    str(FIXTURES), str(output)], cwd=ROOT, check=True)
+                    str(fixtures), str(output)], cwd=ROOT, check=True)
 
 
 def differences(expected, actual, label):

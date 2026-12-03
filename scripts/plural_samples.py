@@ -3,6 +3,7 @@
 import argparse
 import gettext
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +42,8 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     path = ROOT / "plural" / "samples_test.mbt"
-    source = oracle_tests()
+    source = subprocess.run(["moonfmt", "-"], input=oracle_tests(), text=True,
+                            encoding="utf-8", check=True, stdout=subprocess.PIPE).stdout
     if args.check:
         if path.read_text(encoding="utf-8") != source:
             raise SystemExit("GNUTranslations sample expectations differ")

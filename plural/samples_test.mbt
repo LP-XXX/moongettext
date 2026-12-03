@@ -2,7 +2,9 @@
 
 ///|
 test "ar GNUTranslations rule indices" {
-  let rule = @plural.PluralRule::parse("nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);")
+  let rule = @plural.PluralRule::parse(
+    "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);",
+  )
   assert_eq(rule.eval_index(0), 0)
   assert_eq(rule.eval_index(1), 1)
   assert_eq(rule.eval_index(2), 2)
@@ -34,7 +36,9 @@ test "ar GNUTranslations rule indices" {
 
 ///|
 test "cs GNUTranslations rule indices" {
-  let rule = @plural.PluralRule::parse("nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);")
+  let rule = @plural.PluralRule::parse(
+    "nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);",
+  )
   assert_eq(rule.eval_index(0), 2)
   assert_eq(rule.eval_index(1), 0)
   assert_eq(rule.eval_index(2), 1)
@@ -130,7 +134,9 @@ test "ko GNUTranslations rule indices" {
 
 ///|
 test "lt GNUTranslations rule indices" {
-  let rule = @plural.PluralRule::parse("nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);")
+  let rule = @plural.PluralRule::parse(
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);",
+  )
   assert_eq(rule.eval_index(0), 2)
   assert_eq(rule.eval_index(1), 0)
   assert_eq(rule.eval_index(2), 1)
@@ -162,7 +168,9 @@ test "lt GNUTranslations rule indices" {
 
 ///|
 test "sl GNUTranslations rule indices" {
-  let rule = @plural.PluralRule::parse("nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);")
+  let rule = @plural.PluralRule::parse(
+    "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
+  )
   assert_eq(rule.eval_index(0), 3)
   assert_eq(rule.eval_index(1), 0)
   assert_eq(rule.eval_index(2), 1)
@@ -213,7 +221,9 @@ test "fr GNUTranslations rule indices" {
 
 ///|
 test "ru GNUTranslations rule indices" {
-  let rule = @plural.PluralRule::parse("nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);")
+  let rule = @plural.PluralRule::parse(
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
+  )
   assert_eq(rule.eval_index(0), 2)
   assert_eq(rule.eval_index(1), 0)
   assert_eq(rule.eval_index(2), 1)
@@ -232,7 +242,9 @@ test "ru GNUTranslations rule indices" {
 
 ///|
 test "pl GNUTranslations rule indices" {
-  let rule = @plural.PluralRule::parse("nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);")
+  let rule = @plural.PluralRule::parse(
+    "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);",
+  )
   assert_eq(rule.eval_index(0), 2)
   assert_eq(rule.eval_index(1), 0)
   assert_eq(rule.eval_index(2), 1)

@@ -1,7 +1,13 @@
 ///|
-fn queries(cat : @moongettext.Catalog, prefix : String, expected : Int) -> Unit raise {
+fn queries(
+  cat : @moongettext.Catalog,
+  prefix : String,
+  expected : Int32,
+) -> Unit raise {
   // A full permutation of suffixes 100000..149999. Allocate keys outside timing.
-  let keys = Array::makei(50000, i => prefix + (100000 + (i * 7919) % 50000).to_string())
+  let keys = Array::makei(50000, i => {
+    prefix + (100000 + i * 7919 % 50000).to_string()
+  })
   let mut checksum = 0
   let start = @bench.monotonic_clock_start()
   for _ in 0..<4 {

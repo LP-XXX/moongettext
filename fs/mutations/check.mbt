@@ -3,13 +3,19 @@
 priv enum Outcome {
   Value(String?)
   RuleError(@plural.PluralError)
-  Short(Int, Int, Int)
+  Short(Int32, Int32, Int32)
 }
 
 ///|
-fn expected_plural(cat : @moongettext.Catalog, plural : Bool, slots : Array[String],
-  n : UInt64) -> Outcome {
-  if !plural { return Value(None) }
+fn expected_plural(
+  cat : @moongettext.Catalog,
+  plural : Bool,
+  slots : Array[String],
+  n : UInt64,
+) -> Outcome {
+  if !plural {
+    return Value(None)
+  }
   let index = cat.plural_rule().eval_index(n) catch { e => return RuleError(e) }
   match slots.get(index) {
     None => Short(index, slots.length(), cat.plural_rule().nplurals)
@@ -18,7 +24,10 @@ fn expected_plural(cat : @moongettext.Catalog, plural : Bool, slots : Array[Stri
 }
 
 ///|
-fn observed(msg : String, lookup : () -> String? raise @moongettext.GettextError) -> Outcome raise {
+fn observed(
+  msg : String,
+  lookup : () -> String? raise @moongettext.GettextError,
+) -> Outcome raise {
   Value(lookup()) catch {
     Plural(e) => RuleError(e)
     PluralFormOutOfRange(msgid~, index~, available_forms~, nplurals~) => {
@@ -62,15 +71,26 @@ fn check_catalog(cat : @moongettext.Catalog, bytes : Bytes) -> Unit raise {
     for n in [0UL, 1, 2, 11, 0xffffffffffffffff] {
       let plural = entry.plural_orig_bytes is Some(_)
       let expected = expected_plural(cat, plural, slots, n)
-      let hit = match expected { Value(value) => value; _ => None }
+      let hit = match expected {
+        Value(value) => value
+        _ => None
+      }
       let fallback = if n == 1 { msg } else { "fallback" }
       let plain_fallback = if n == 1 { key } else { "fallback" }
-      assert_true(observed(key, () => cat.try_ngettext_checked(key, n)) == expected)
+      assert_true(
+        observed(key, () => cat.try_ngettext_checked(key, n)) == expected,
+      )
       assert_eq(cat.ngettext(key, "fallback", n), hit.unwrap_or(plain_fallback))
       if context is Some((view, _)) {
         let ctx = view.to_owned()
-        assert_true(observed(msg, () => cat.try_npgettext_checked(ctx, msg, n)) == expected)
-        assert_eq(cat.npgettext(ctx, msg, "fallback", n), hit.unwrap_or(fallback))
+        assert_true(
+          observed(msg, () => cat.try_npgettext_checked(ctx, msg, n)) ==
+          expected,
+        )
+        assert_eq(
+          cat.npgettext(ctx, msg, "fallback", n),
+          hit.unwrap_or(fallback),
+        )
       }
     }
   }
