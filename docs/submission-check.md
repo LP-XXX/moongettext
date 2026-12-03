@@ -154,3 +154,55 @@ test "switch catalogs after compiling" {
 上面的原样导出流程另从空目录实跑。只读检出在运行前后的文件集合和全部 299 个文件的 SHA-256 完全一致（排除 Git 管理目录）；`git -C baseline status --porcelain` 和 `git -C baseline diff` 输出均为空。编译输入目录的 299 个原始文件也逐一比对一致，新增的 53 个文件均为 Moon 生成物。
 
 ## 4. 干净检出复现
+
+从可写空目录逐行执行。两次均从 GitHub 匿名克隆，目标目录事前不存在；首次运行计分牌前没有 `_build` 或 `.mooncakes`，每次使用独立的空构建缓存路径。两次检出的 HEAD 都等于第 1 节的完整 SHA。
+
+```sh
+git clone https://github.com/LP-XXX/moongettext.git moongettext-eval
+cd moongettext-eval
+git checkout fb030f6
+moon version --all
+moon run --target wasm-gc examples/scoreboard
+```
+
+| 命令 | 常规 PATH（秒） | 隐藏 Python/msgfmt（秒） |
+| --- | ---: | ---: |
+| `git clone https://github.com/LP-XXX/moongettext.git moongettext-eval` | 2.203400 | 2.365000 |
+| `cd moongettext-eval` | 0.000128 | 0.000099 |
+| `git checkout fb030f6` | 0.082700 | 0.074500 |
+| `moon version --all` | 0.077900 | 0.070300 |
+| `moon run --target wasm-gc examples/scoreboard` | 1.000300 | 1.077100 |
+| **端到端壁钟** | **3.3671** | **3.5899** |
+
+两次主链均为五条命令，均成功。总壁钟从发起克隆到收齐计分牌输出为止，包含冷启动编译、进程启动和记录开销。时长受网络、缓存与宿主负载影响。PowerShell 显示变音符或 emoji 乱码时可先执行 `chcp 65001`。
+
+计分牌 stdout 按英语、法语、捷克语依次输出，每种语言由上到下读取一列，语种之间有一个空行。以 Python 标准库独立读取计分牌三个 MO 并按样例比分生成预期文本，逐字比较包含分隔空行的完整 stdout。两次各 12 行非空译文，差异均为 0 行。
+
+| 顺序 | 英语 | 法语 | 捷克语 |
+| --- | --- | --- | --- |
+| 标题 | `Scoreboard` | `Tableau des scores` | `Výsledková tabule` |
+| 主队 · 2 | `Home · 2 goals` | `Domicile · 2 buts` | `Domácí · 2 góly` |
+| 客队 · 1 | `Away · 1 goal` | `Extérieur · 1 but` | `Hosté · 1 gól` |
+| 胜方 | `Home wins` | `Victoire à domicile` | `Domácí vítězí` |
+
+## 5. 全目标门禁与外部工具依赖
+
+在常规 PATH 的同一干净检出上运行。测试摘要来自 Moon；native 编译器还会在 stderr 打印构建产物路径。
+
+| 命令 | 摘要 | 退出码 | 秒 |
+| --- | --- | ---: | ---: |
+| `moon test --target native` | `Total tests: 105, passed: 105, failed: 0.` | 0 | 8.0378 |
+| `moon test --target wasm` | `Total tests: 105, passed: 105, failed: 0.` | 0 | 6.1444 |
+| `moon test --target wasm-gc` | `Total tests: 105, passed: 105, failed: 0.` | 0 | 5.9923 |
+| `moon check --deny-warn` | `Finished. moon: ran 65 tasks, now up to date` | 0 | 1.7382 |
+| `moon check --deny-warn --target native` | `Finished. moon: ran 49 tasks, now up to date` | 0 | 1.5037 |
+| `moon check --deny-warn --target wasm` | `Finished. moon: no work to do` | 0 | 0.1211 |
+| `moon check --deny-warn --target wasm-gc` | `Finished. moon: ran 49 tasks, now up to date` | 0 | 1.4675 |
+| `moon fmt --check` | `Finished. moon: ran 66 tasks, now up to date` | 0 | 1.9995 |
+| `moon run --target wasm-gc examples/duration -- fr 61` | `Durée · 1 heure · 1 minute` | 0 | 0.3078 |
+
+三目标测试各 105/105，失败 0；默认与三个显式目标的 `--deny-warn` 均通过，Moon 诊断警告 0，格式差异 0。
+
+第二个独立检出从 PATH 中移除了提供 `python`、`python3`、`msgfmt` 的目录。`where.exe` 对三者均返回 1。相同的五条命令全部成功；随后 native / wasm / wasm-gc 测试各 105/105，退出码均为 0，分别耗时 8.5237 / 7.0898 / 10.0072 秒。这些命令使用已提交的 MO 与黄金数据。上文生成独立对照文本的记录程序在受测子进程之外运行。
+
+复现需要 Git 和 Moon 工具链，native 测试还需要可用的 C 工具链。公开克隆需要访问 GitHub。完整工作区会解析 `fs/` 的 `moonbitlang/x` 与 `adapters/moonpug/` 的 `moonbitstack/moonpug` 等依赖，首次构建需要可访问 Mooncakes 或事先填充本机包缓存。本机已有注册表包缓存；本次计时覆盖全新工作树的冷编译，没有测量空注册表缓存的首次下载时间。
