@@ -53,7 +53,7 @@ def mutants(data, name, count):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", action="append", choices=TARGETS)
-    parser.add_argument("--per-fixture", type=int, default=1024)
+    parser.add_argument("--per-fixture", type=int, default=2048)
     args = parser.parse_args()
     if args.per_fixture < 2:
         parser.error("at least two variants required")

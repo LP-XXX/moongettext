@@ -138,7 +138,7 @@ flowchart LR
 
 The live differential suite covers 140 fixtures and 17,646 rows per target. Python supplies 17,612 expected results and the SPEC defines 34 strict policy results. All three targets had zero differences. MoonBit tests also check all 17,646 committed rows. [Fixture matrix](fixtures/README.md) · [Differential report](docs/oracle-diff.md)
 
-Seed `20261203` generates 2,000 random catalogs with 74,152 Python comparisons per target. Each target also processes 32,000 random mutations and 115,712 mutations of committed fixtures. The checks cover loading, rejection diagnostics and queries on accepted inputs. Reproduce with `python scripts/fuzz_catalogs.py` and `python scripts/mutate_fixtures.py`.
+Seed `20261203` generates 3,000 random catalogs with 111,772 Python comparisons per target. Each target also processes 96,000 random mutations and 286,720 mutations of committed fixtures. The checks cover loading, rejection diagnostics and queries on accepted inputs. Reproduce with `python scripts/fuzz_catalogs.py` and `python scripts/mutate_fixtures.py`.
 
 ## Performance
 

@@ -138,7 +138,7 @@ flowchart LR
 
 实时差分覆盖 140 个夹具，每个目标检查 17,646 行，其中 17,612 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 17,646 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
 
-固定种子 `20261203` 生成 2,000 个随机目录，三个目标各与 Python 对照 74,152 条查询。另有 32,000 个随机变异体和 115,712 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。
+固定种子 `20261203` 生成 3,000 个随机目录，三个目标各与 Python 对照 111,772 条查询。另有 96,000 个随机变异体和 286,720 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。
 
 ## 性能摘要
 

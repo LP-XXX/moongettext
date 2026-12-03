@@ -30,14 +30,14 @@ SHA-256 b6205701e8ac1cff6a3daad5617ec386c3759c14d49a13d1fa54cc9834c74250
 From the checkout, run both scripts with Python 3 and Moon on PATH. The defaults run native, wasm-gc and wasm. Both commands used seed 20261203 on Windows x64 with Python 3.13.5.
 
 ```sh
-python scripts/fuzz_catalogs.py --seed 20261203 --catalogs 2000
-python scripts/mutate_fixtures.py --per-fixture 1024
+python scripts/fuzz_catalogs.py --seed 20261203 --catalogs 3000
+python scripts/mutate_fixtures.py --per-fixture 2048
 ```
 
 | Corpus per target | Samples | Result on each of the three targets |
 | --- | ---: | --- |
-| Random revision-0 catalogs | 2,000 | 74,152 queries matched Python GNUTranslations |
-| Random byte mutations, 16 per random catalog | 32,000 | 6,376 accepted and 25,624 typed rejections |
-| Distinct mutations per fixture, 113 × 1,024 | 115,712 | 8,399 accepted and 107,313 typed rejections |
+| Random revision-0 catalogs | 3,000 | 111,772 queries matched Python GNUTranslations |
+| Random byte mutations, 32 per random catalog | 96,000 | 19,144 accepted and 76,856 typed rejections |
+| Distinct mutations per fixture, 140 × 2,048 | 286,720 | 28,631 accepted and 258,089 typed rejections |
 
-The valid random catalogs exercise both byte orders, metadata folding, Unicode, contexts, empty slots and missing keys. Separate seeded streams supply the second four and final eight edits per catalog. The first 1,000 catalogs and their eight prior random edits remain in the corpus. Mutation workers check accepted catalogs against their validated raw entries and compare every frame’s acceptance or concrete rejection diagnostic across targets. Both mutation batches finished with zero panics and identical outcome streams. Python supplies the reference for the valid random catalogs.
+The valid random catalogs exercise both byte orders, metadata folding, Unicode, contexts, empty slots and missing keys. The round-4 stream adds 16 edits per catalog while preserving the first 2,000 catalogs and their 16 earlier edits. The fixture script deduplicates structural changes, truncations and scattered edits per original file. Mutation workers check accepted catalogs against their validated raw entries and compare every frame’s acceptance or concrete rejection diagnostic across targets. Both mutation batches finished with zero panics and identical outcome streams. Python supplies the reference for the valid random catalogs.

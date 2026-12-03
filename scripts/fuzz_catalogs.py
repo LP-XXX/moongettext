@@ -75,7 +75,7 @@ def run_mutations(target, bundle, count):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=SEED)
-    parser.add_argument("--catalogs", type=int, default=2000)
+    parser.add_argument("--catalogs", type=int, default=3000)
     parser.add_argument("--target", choices=TARGETS, action="append")
     args = parser.parse_args()
     if args.catalogs < 1:
@@ -83,6 +83,9 @@ def main():
     rng = random.Random(args.seed)
     extra_mutations = random.Random(f'{args.seed}:extra')
     round_three_mutations = random.Random(f"{args.seed}:round3")
+    streams = ((rng, 4), (extra_mutations, 4), (round_three_mutations, 8),
+               (random.Random(f"{args.seed}:round4"), 16))
+    edits_per_catalog = sum(edits for _, edits in streams)
     rows = []
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
@@ -95,7 +98,7 @@ def main():
                 (root / name).write_bytes(binary)
                 rows.extend(dict(file=name, query=q, value=v) for q, v in answers)
                 # Preserve the original catalog stream and its first four edits.
-                for source, edits in ((rng, 4), (extra_mutations, 4), (round_three_mutations, 8)):
+                for source, edits in streams:
                     for _ in range(edits):
                         write_frame(stream, random_mutation(source, binary))
         (root / "oracle/golden.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
@@ -106,7 +109,7 @@ def main():
                 raise SystemExit(f"{target}: differential failed, seed={args.seed}")
             print(f"{target}: seed={args.seed}, {args.catalogs} catalogs, {len(rows)} rows, 0 diffs",
                   flush=True)
-            run_mutations(target, bundle, 16 * args.catalogs)
+            run_mutations(target, bundle, edits_per_catalog * args.catalogs)
 
 
 if __name__ == "__main__":
