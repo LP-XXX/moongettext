@@ -6,18 +6,18 @@ MoonGettext 是纯 MoonBit 的 GNU gettext 运行时：给它一份编译好的 
 
 ## 五分钟验收路径
 
-在包含完善轮 2 本地提交的仓库根目录执行下面的命令。第一行从当前仓库克隆出独立工作副本，目标目录应当尚未存在。PowerShell 和 Bash 都可直接运行。
+在包含完善轮 3 本地提交的仓库根目录执行下面的命令。第一行从当前仓库克隆出独立工作副本，目标目录应当尚未存在。PowerShell 和 Bash 都可直接运行。
 
 ```sh
-git clone . ../moongettext-polish2-check
-cd ../moongettext-polish2-check
+git clone . ../moongettext-polish3-check
+cd ../moongettext-polish3-check
 moon test --target native
 moon test --target wasm
 moon test --target wasm-gc
 moon run --target wasm-gc examples/todo
 ```
 
-每个目标应显示 `Total tests: 85, passed: 85, failed: 0.`。示例依次显示英、中、法三份清单，剩余数量分别显示为 `2 tasks left`、`剩余 2 项任务`、`2 tâches restantes`。验收需要 Git、MoonBit 及 Native C 工具链，首次解析工作区依赖需可用注册表或现有包缓存。
+每个目标应显示 `Total tests: 93, passed: 93, failed: 0.`。示例依次显示英、中、法三份清单，剩余数量分别显示为 `2 tasks left`、`剩余 2 项任务`、`2 tâches restantes`。验收需要 Git、MoonBit 及 Native C 工具链，首次解析工作区依赖需可用注册表或现有包缓存。
 
 ### 六步验收脚本
 
@@ -118,15 +118,15 @@ flowchart LR
 
 | SPEC §6.1 | 已验证的行为 |
 | --- | --- |
-| 字节序 | 17 种语言、19 份 PO的 LE、BE、无哈希文件按相同预期查询 |
+| 字节序 | 21 种语言、27 份 PO 的 LE、BE、无哈希文件按相同预期查询 |
 | 查询类型 | 四类 API、上下文隔离、单数键命中复数条目 |
-| 复数规则 | en/fr/ru/pl 的指定采样点，以及 ar/cs/ja/ko/lt/sl 各 27 个采样点；俄、乌、波、爱尔兰、威尔士、马耳他、冰岛、马其顿语的新夹具各 44 个采样点；运算优先级、三元右结合与短路 |
+| 复数规则 | en/fr/ru/pl 的指定采样点，以及 ar/cs/ja/ko/lt/sl 各 27 个采样点；俄、乌、波、爱尔兰、威尔士、马耳他、冰岛、马其顿语的新夹具各 44 个采样点；本轮 ar/lt/lv/ro/cs/sk/sl/hr 的图书词条各 44 个采样点；运算优先级、三元右结合与短路 |
 | 缺失与空译文 | GNU 编译时省略的键、显式空值、空复数槽、元数据键及源文回退 |
 | 编码 | UTF-8 多语种、未声明编码时的 ASCII 边界、非法 UTF-8；超过 16 MiB 的目录含 4,096 条消息，每条的复数槽有 1,024 个灯笼 Emoji |
 | 异常与边界 | 损坏头、偏移、终止符、排序、字符集、规则和槽位的精确错误；折行元数据、UInt64 上界与有符号适配计数边界 |
-| 多目标一致 | native、wasm、wasm-gc 各通过 85/85 项；Native 与 wasm-gc 的完整 JSON 均为 729,021 字节，逐字节相同 |
+| 多目标一致 | native、wasm、wasm-gc 各通过 93/93 项；Native 与 wasm-gc 的完整 JSON 均为 1,171,925 字节，逐字节相同 |
 
-实时差分覆盖 89 个夹具，每个目标检查 7,548 行，其中 7,514 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 7,548 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
+实时差分覆盖 113 个夹具，每个目标检查 12,108 行，其中 12,074 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 12,108 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
 
 固定种子 `20261203` 生成 1,000 个随机目录，三个目标各与 Python 对照 36,999 条查询。另有 8,000 个随机变异体和 45,568 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。10 万消息目录的构建、查询与内存实测见[性能记录](docs/perf.md)。
 

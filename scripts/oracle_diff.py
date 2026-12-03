@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from build_fixtures import malformed_images
-from plural_samples import CAT_FIXTURES, SAMPLES
+from plural_samples import BOOK_FIXTURES, CAT_FIXTURES, SAMPLES
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "fixtures"
@@ -37,6 +37,8 @@ def metadata(catalog):
 
 def queries(fixture):
     msg, plural = ("cat", "cats") if fixture in CAT_FIXTURES else ("lamp", "lamps")
+    if fixture in BOOK_FIXTURES:
+        msg, plural = "book", "books"
     yield ["metadata"]
     for key in ("", "Ready", "Open", "Untranslated", "blank", "absent", msg):
         yield ["gettext", key]
