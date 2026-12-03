@@ -142,7 +142,7 @@ Seed `20261203` generates 3,000 random catalogs with 111,772 Python comparisons 
 
 ## Performance
 
-On the 100,000-message benchmark, median construction times were 92.40 ms on Native, 111.47 ms on wasm and 80.74 ms on wasm-gc. On Native, caching the singular selection reduced ordinary lookup of a plural entry from 1,195.29 to 834.09 ns/query (30.2%). The Wasm measurements include runtime effects. Host, tool versions, peak memory and timing boundaries are documented with the results. [Performance measurements](docs/perf.md)
+Eight fresh processes per backend loaded the same 100,000-message MO. Median construction took **143.11 ms on native, 133.86 ms on wasm and 89.23 ms on wasm-gc**. Median singular-key lookup took **1,039.48, 869.96 and 812.14 ns/query**, respectively, over 200,000 lookups per process. [Host, timing boundaries and reproduction command](docs/perf.md)
 
 ## GNU and Python semantics
 
