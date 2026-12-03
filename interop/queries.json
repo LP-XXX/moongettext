@@ -1,0 +1,25 @@
+{
+  "zh_CN_demo": [
+    [["gettext","Tide window"],"潮汐观测窗"],
+    [["gettext","Mark"],"标记"],
+    [["pgettext","dial","Mark"],"刻度"],
+    [["gettext","The dial says \"rise\".\nRead again."],"表盘显示“涨潮”。\n请再读一次。"],
+    [["gettext","Future note"],"Future note"],
+    [["gettext","Harbor gate"],"Harbor gate"],
+    [["ngettext","signal buoy","signal buoys",0],"信标浮球"],
+    [["ngettext","signal buoy","signal buoys",1],"信标浮球"],
+    [["npgettext","legend","signal buoy","signal buoys",3],"图例浮标"],
+    [["pgettext","unknown","Mark"],"Mark"],
+    [["npgettext","unknown","signal buoy","signal buoys",1],"signal buoy"],
+    [["npgettext","unknown","signal buoy","signal buoys",3],"signal buoys"]
+  ],
+  "pl_plural_demo": [
+    [["ngettext","signal buoy","signal buoys",0],"boi sygnałowych"],
+    [["ngettext","signal buoy","signal buoys",1],"boja sygnałowa"],
+    [["ngettext","signal buoy","signal buoys",2],"boje sygnałowe"],
+    [["ngettext","signal buoy","signal buoys",4],"boje sygnałowe"],
+    [["ngettext","signal buoy","signal buoys",5],"boi sygnałowych"],
+    [["ngettext","signal buoy","signal buoys",12],"boi sygnałowych"],
+    [["ngettext","signal buoy","signal buoys",22],"boje sygnałowe"]
+  ]
+}

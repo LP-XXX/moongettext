@@ -1,0 +1,15 @@
+# Original tide observatory page for the moonmo interoperability matrix.
+# SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: moonmo-interop 1\n"
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "signal buoy"
+msgid_plural "signal buoys"
+msgstr[0] "boja sygnałowa"
+msgstr[1] "boje sygnałowe"
+msgstr[2] "boi sygnałowych"

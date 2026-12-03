@@ -1,0 +1,79 @@
+[
+  {
+    "project": "Sphinx",
+    "release": "sphinx-8.2.3-py313h827c3e9_0.conda",
+    "license": "BSD-2-Clause",
+    "source": "https://repo.anaconda.com/pkgs/main/win-64/sphinx-8.2.3-py313h827c3e9_0.conda :: Lib/site-packages/sphinx/locale/ja/LC_MESSAGES/sphinx.mo",
+    "language": "ja",
+    "domain": "sphinx",
+    "path": "sphinx/ja/LC_MESSAGES/sphinx.mo",
+    "bytes": 79200,
+    "sha256": "fc320e81ad699b800f37cd914e89b1679ca243b841f5195c71f5c9649e9fd43f"
+  },
+  {
+    "project": "Sphinx",
+    "release": "sphinx-8.2.3-py313h827c3e9_0.conda",
+    "license": "BSD-2-Clause",
+    "source": "https://repo.anaconda.com/pkgs/main/win-64/sphinx-8.2.3-py313h827c3e9_0.conda :: Lib/site-packages/sphinx/locale/fr/LC_MESSAGES/sphinx.mo",
+    "language": "fr",
+    "domain": "sphinx",
+    "path": "sphinx/fr/LC_MESSAGES/sphinx.mo",
+    "bytes": 97642,
+    "sha256": "91b3f7b3e6a764e08397c034f474e8c701c09b9c82d43d66fe615026a2b5d8f0"
+  },
+  {
+    "project": "Sphinx",
+    "release": "sphinx-8.2.3-py313h827c3e9_0.conda",
+    "license": "BSD-2-Clause",
+    "source": "https://repo.anaconda.com/pkgs/main/win-64/sphinx-8.2.3-py313h827c3e9_0.conda :: Lib/site-packages/sphinx/locale/pl/LC_MESSAGES/sphinx.mo",
+    "language": "pl",
+    "domain": "sphinx",
+    "path": "sphinx/pl/LC_MESSAGES/sphinx.mo",
+    "bytes": 27555,
+    "sha256": "a8fb5039f8da76ee334b9eb91b0885cbd0d80e5e1e4ff923addb1768a8e5dd1f"
+  },
+  {
+    "project": "Spyder",
+    "release": "spyder-6.0.7-py313haa95532_1.conda",
+    "license": "MIT",
+    "source": "https://repo.anaconda.com/pkgs/main/win-64/spyder-6.0.7-py313haa95532_1.conda :: Lib/site-packages/spyder/locale/de/LC_MESSAGES/spyder.mo",
+    "language": "de",
+    "domain": "spyder",
+    "path": "spyder/de/LC_MESSAGES/spyder.mo",
+    "bytes": 184400,
+    "sha256": "e0881c7e90046fa2708b062af8c19ad4e438a163a5eee47dfae84e5a23644622"
+  },
+  {
+    "project": "Spyder",
+    "release": "spyder-6.0.7-py313haa95532_1.conda",
+    "license": "MIT",
+    "source": "https://repo.anaconda.com/pkgs/main/win-64/spyder-6.0.7-py313haa95532_1.conda :: Lib/site-packages/spyder/locale/zh_CN/LC_MESSAGES/spyder.mo",
+    "language": "zh_CN",
+    "domain": "spyder",
+    "path": "spyder/zh_CN/LC_MESSAGES/spyder.mo",
+    "bytes": 184329,
+    "sha256": "1ac4528e47482c7f53c20d8ab37558c39dea8731823ba9eeaec5c12cae4e18d0"
+  },
+  {
+    "project": "Django",
+    "release": "django-5.2.8-py3-none-any.whl",
+    "license": "BSD-3-Clause",
+    "source": "https://pypi.org/project/Django/5.2.8/#files :: django/conf/locale/de/LC_MESSAGES/django.mo",
+    "language": "de",
+    "domain": "django",
+    "path": "django/de/LC_MESSAGES/django.mo",
+    "bytes": 29046,
+    "sha256": "8a82eaa6cc61030c6e75c7dcd28547cedb9c0a7736db88385bb9a11650b02ab1"
+  },
+  {
+    "project": "Django",
+    "release": "django-5.2.8-py3-none-any.whl",
+    "license": "BSD-3-Clause",
+    "source": "https://pypi.org/project/Django/5.2.8/#files :: django/conf/locale/ru/LC_MESSAGES/django.mo",
+    "language": "ru",
+    "domain": "django",
+    "path": "django/ru/LC_MESSAGES/django.mo",
+    "bytes": 38784,
+    "sha256": "d76f34242dc538154255a2bb044fe2aeedb1624018acdc49fb425838d47330b0"
+  }
+]

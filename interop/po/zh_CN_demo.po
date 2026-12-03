@@ -1,0 +1,34 @@
+# Original tide observatory page for the moonmo interoperability matrix.
+# SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: moonmo-interop 1\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Tide window"
+msgstr "潮汐观测窗"
+
+msgid "Mark"
+msgstr "标记"
+
+msgctxt "dial"
+msgid "Mark"
+msgstr "刻度"
+
+msgid "The dial says \"rise\".\nRead again."
+msgstr "表盘显示“涨潮”。\n请再读一次。"
+
+msgid "Future note"
+msgstr ""
+
+msgid "signal buoy"
+msgid_plural "signal buoys"
+msgstr[0] "信标浮球"
+
+msgctxt "legend"
+msgid "signal buoy"
+msgid_plural "signal buoys"
+msgstr[0] "图例浮标"

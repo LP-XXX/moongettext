@@ -1,0 +1,10 @@
+import {
+  "LP-XXX/moonmo",
+  "YanFangNie/moongettext" @yan,
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/x/fs" @files,
+}
+
+pkgtype(kind: "executable")

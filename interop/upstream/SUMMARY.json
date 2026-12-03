@@ -1,0 +1,32 @@
+{
+  "catalogs": 7,
+  "categories": {
+    "gettext": 14,
+    "missing": 28,
+    "ngettext": 30,
+    "pgettext": 4
+  },
+  "differences": {
+    "native": 0,
+    "wasm": 0,
+    "wasm-gc": 0
+  },
+  "missing_prefix": "__moonmo_polish6_absent__",
+  "output_sha256": {
+    "native": "fe5b9d3dde09ab669ca861f366789cb88607f49706f241cc52c8480480f86f5a",
+    "python": "fe5b9d3dde09ab669ca861f366789cb88607f49706f241cc52c8480480f86f5a",
+    "wasm": "fe5b9d3dde09ab669ca861f366789cb88607f49706f241cc52c8480480f86f5a",
+    "wasm-gc": "fe5b9d3dde09ab669ca861f366789cb88607f49706f241cc52c8480480f86f5a"
+  },
+  "plural_counts": [
+    0,
+    1,
+    2,
+    5,
+    12,
+    22
+  ],
+  "projects": 3,
+  "queries": 76,
+  "rule": "MO original-table order; first two singular and first plural per context category; four synthetic misses per catalog"
+}
