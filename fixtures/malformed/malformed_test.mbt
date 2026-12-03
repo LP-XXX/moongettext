@@ -134,11 +134,22 @@ test "invalid plural declarations and syntax fail during catalog loading" {
   assert_true(load_error(zero_nplurals) is Plural(InvalidNplurals(value="0")))
   assert_true(
     load_error(missing_assignment)
-    is Plural(MalformedPluralHeader(raw="nplurals=2", reason=_)),
+    is Plural(
+      MalformedPluralHeader(
+        raw="nplurals=2",
+        reason="expected nplurals and plural assignments",
+      ),
+    ),
   )
   assert_true(
     load_error(incomplete_expression)
-    is Plural(UnexpectedToken(expected=_, found="end of input", pos=2)),
+    is Plural(
+      UnexpectedToken(
+        expected="n, decimal integer, ! or (",
+        found="end of input",
+        pos=2,
+      ),
+    ),
   )
 }
 

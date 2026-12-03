@@ -52,3 +52,31 @@ test "ordinary lookup falls back to slot zero when plural(1) is invalid or unava
     assert_eq(cat.try_gettext("lamp"), Some("first"))
   }
 }
+
+///|
+test "contextual empty hits and checked failures preserve the public source form" {
+  // Replace both neighboring original keys at once, preserving order and table offsets.
+  fn with_context(bytes : Bytes) -> @moonmo.Catalog raise {
+    let originals = b"blank\x00lamp\x00lamps"
+    let contextual = b"a\x04nil\x00z\x04id\x00lamps"
+    assert_eq(contextual.length(), originals.length())
+    guard bytes.find(originals) is Some(pos) else {
+      fail("fixture originals missing")
+    }
+    @moonmo.Catalog::from_bytes(
+      bytes[:pos].to_owned() +
+      contextual +
+      bytes[pos + originals.length():].to_owned(),
+    )
+  }
+
+  let hits = with_context(explicit_empty_le)
+  assert_eq(hits.try_pgettext("a", "nil"), Some(""))
+  assert_eq(hits.pgettext("a", "nil"), "")
+  assert_eq(hits.try_npgettext_checked("z", "id", 1), Some(""))
+  assert_eq(hits.npgettext("z", "id", "caller plural", 1), "")
+
+  let invalid = with_context(with_rule(b"nplurals=3; plural=3  ;"))
+  assert_eq(invalid.npgettext("z", "id", "caller plural", 1), "id")
+  assert_eq(invalid.npgettext("z", "id", "caller plural", 2), "caller plural")
+}

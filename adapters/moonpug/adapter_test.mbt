@@ -83,3 +83,24 @@ test "signed callback bounds are checked before converting counts to UInt64" {
     Some("🏮 lanternes"),
   )
 }
+
+///|
+test "empty catalogs return caller source forms and both callbacks return None" {
+  let zero_rows = b"\xde\x12\x04\x95" + Bytes::make(24, 0)
+  let active = Ref(@moonmo.Catalog::from_bytes(fr))
+  let switchable = @moonpug.make_switchable_translator(active)
+  for cat in [@moonmo.Catalog::empty(), @moonmo.Catalog::from_bytes(zero_rows)] {
+    active.val = cat
+    assert_eq(cat.pgettext("menu", "Open"), "Open")
+    for (n, source) in [(1UL, "lamp"), (0UL, "lamps")] {
+      assert_eq(cat.ngettext("lamp", "lamps", n), source)
+      assert_eq(cat.npgettext("inventory", "lamp", "lamps", n), source)
+    }
+    for translate in [@moonpug.make_translator(cat), switchable] {
+      assert_eq(translate("Open", None, None), None)
+      assert_eq(translate("Open", Some("menu"), None), None)
+      assert_eq(translate("lamp", None, Some(1)), None)
+      assert_eq(translate("lamp", Some("inventory"), Some(0)), None)
+    }
+  }
+}
