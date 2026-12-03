@@ -48,6 +48,8 @@ bash scripts/verify_all.sh
 
 ## 快速开始与 API
 
+从两个词条开始，依次练习加载、复数、换语言与回退。[入门教程](docs/tutorial.md)
+
 只看演示可运行 `moon run --target wasm-gc examples/demo`。要在自己的包中使用核心，可以将本仓库的根模块加入 Moon 工作区，在调用模块的 `moon.mod` 声明 `import { "moongettext@0.1.0" }`，并在调用包的 `moon.pkg` 声明 `import { "moongettext" }`。以下函数接受调用方提供的法语 MO 字节：
 
 ```moonbit

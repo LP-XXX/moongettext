@@ -48,6 +48,8 @@ The last line begins with `SUMMARY: 6/6 steps PASS` on success. Without Python i
 
 ## Quick start and API
 
+Follow a two-message catalog through loading, plural queries, language switching and fallback. [Step-by-step tutorial (Chinese)](docs/tutorial.md)
+
 Run `moon run --target wasm-gc examples/demo` for the demonstration. To use the core from your own package, include this repository's root module in your Moon workspace. Add `import { "moongettext@0.1.0" }` to the caller's `moon.mod` and `import { "moongettext" }` to its `moon.pkg`. This function takes the bytes of a French catalog.
 
 ```moonbit
