@@ -2,10 +2,21 @@
 
 ## Unreleased
 
+### Polish round 1
+
 - Added seeded GNUTranslations differential testing and systematic mutation checks for every MO fixture on native, wasm and wasm-gc.
-- Added Arabic, Czech, Japanese, Korean, Lithuanian and Slovenian catalogs in three layouts. The checked-in query plan now covers 65 fixtures and 2,988 rows.
+- Added Arabic, Czech, Japanese, Korean, Lithuanian and Slovenian catalogs in three layouts. At the end of round 1 the checked-in query plan covered 65 fixtures and 2,988 rows.
 - Measured construction, memory and lookup costs for 100,000 messages. Ordinary lookup now reuses the selected singular translation of a plural entry. [Benchmark](docs/perf.md)
 - Documented the public API and added a native lookup command and a standalone Wasm demonstration.
+
+### Polish round 2
+
+- Added 8 PO catalogs and 24 GNU MO files for 6 new languages plus Russian and Polish rule variants. The 8 catalogs add 4,560 rows per target. The full plan covers 89 fixtures, 7,514 Python oracle rows and 34 SPEC policy rows. [Rule sources](fixtures/README.md)
+- Checked 1,000 seeded random catalogs against 36,999 Python answers per target. Each target also handled 8,000 random and 45,568 systematic mutations with identical per-frame acceptance or rejection diagnostics. [Differential results](docs/oracle-diff.md)
+- Added a runnable English, Chinese and French checklist with embedded catalogs, user-supplied tasks, completion marks and translated remaining counts. [Five-minute acceptance path](README.md#五分钟验收路径)
+- Measured release wasm and wasm-gc on the existing 100,000-message benchmark in eight fresh processes each. [Wasm measurements](docs/perf.md#wasm-on-the-same-100000-message-workload)
+- Reproduced the earlier `moon fmt --check` failure on an isolated copy of `f43b300` using Moon 0.1.20261126. The formatter showed real differences, including a missing final newline in `moon.mod` and line wrapping in the generated plural tests. Moon also printed `failed to execute` for Git's no-index diff when the text differed. The round-1 fix in `f06ffa3` passed with a fresh build directory. The round-2 clean clone also passed, including on Windows with Git's LF/CRLF warnings.
+- Verified 85/85 tests on each of native, wasm and wasm-gc from a local clean clone. The default and all three explicit targets passed `moon check --deny-warn`.
 
 ## v0.1.0
 

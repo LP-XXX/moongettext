@@ -4,7 +4,22 @@ MoonGettext 是纯 MoonBit 的 GNU gettext 运行时：给它一份编译好的 
 
 **English summary.** MoonGettext reads GNU MO revision 0.0 catalogs from bytes. Its core uses only the MoonBit standard library. Separate modules provide file loading and a translation callback for moonpug. The verification scripts exercise three backends, compare serialized results byte for byte, and optionally check them against Python’s GNUTranslations.
 
-## 5 分钟验收
+## 五分钟验收路径
+
+在包含完善轮 2 本地提交的仓库根目录执行下面的命令。第一行从当前仓库克隆出独立工作副本，目标目录应当尚未存在。PowerShell 和 Bash 都可直接运行。
+
+```sh
+git clone . ../moongettext-polish2-check
+cd ../moongettext-polish2-check
+moon test --target native
+moon test --target wasm
+moon test --target wasm-gc
+moon run --target wasm-gc examples/todo
+```
+
+每个目标应显示 `Total tests: 85, passed: 85, failed: 0.`。示例依次显示英、中、法三份清单，剩余数量分别显示为 `2 tasks left`、`剩余 2 项任务`、`2 tâches restantes`。验收需要 Git、MoonBit 及 Native C 工具链，首次解析工作区依赖需可用注册表或现有包缓存。
+
+### 六步验收脚本
 
 安装 MoonBit 工具链，确认 `moon version --all` 可用，且本机具备该工具链构建 Native 目标所需的 C 工具链。本地验收版本为 `moon 0.1.20261126`。取得本仓库源码后，在仓库根目录按平台执行一条命令。Moon 按工作区清单解析 moonpug 和文件适配层的依赖；首次使用这些包时，需要注册表可访问或本机已有包缓存。[MoonBit 安装入口](https://www.moonbitlang.com/download/)
 
@@ -109,7 +124,7 @@ flowchart LR
 | 缺失与空译文 | GNU 编译时省略的键、显式空值、空复数槽、元数据键及源文回退 |
 | 编码 | UTF-8 多语种、未声明编码时的 ASCII 边界、非法 UTF-8；超过 16 MiB 的目录含 4,096 条消息，每条的复数槽有 1,024 个灯笼 Emoji |
 | 异常与边界 | 损坏头、偏移、终止符、排序、字符集、规则和槽位的精确错误；折行元数据、UInt64 上界与有符号适配计数边界 |
-| 多目标一致 | native、wasm、wasm-gc 各通过 84/84 项；Native 与 wasm-gc 的完整 JSON 均为 729,021 字节，逐字节相同 |
+| 多目标一致 | native、wasm、wasm-gc 各通过 85/85 项；Native 与 wasm-gc 的完整 JSON 均为 729,021 字节，逐字节相同 |
 
 实时差分覆盖 89 个夹具，每个目标检查 7,548 行，其中 7,514 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 7,548 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
 
