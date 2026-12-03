@@ -4,6 +4,23 @@
 
 [English](README-en.md)
 
+## 评审摘要
+
+moonmo 是用 MoonBit 实现的 GNU gettext `.mo` 运行时，`LP-XXX/moonmo 0.1.0` 已上架 mooncakes，并通过空目录 `moon add` 消费验证。
+与 YanFangNie/moongettext 0.1.1 对拍时，moonmo 在 native 和 wasm-gc 的两种复数查询中均稳定领先，普通查询均由对手稳定领先，自建适配页的整页热渲染未分辨出稳定方向差异。
+截至 12 月 3 日 19:55:21（北京时间），轮 7 Q4 因发布 dry-run 门槛阻断，轮 8 已向 MoPress、HexEditor 和 tokencalc-mbt 发出邀约，暂未收到回复，见[封账与对外记录](docs/evidence-index.md)。
+
+| 核对项 | 结果 |
+| --- | --- |
+| 发布与消费 | `LP-XXX/moonmo 0.1.0`，空目录 `moon add` 消费验证通过 |
+| 轮 6 | 四个目标各 107/107；互操作 190/190；真实上游查询零差异 |
+| 轮 7 正式计时 | 12/12 格、240 次独立进程启动尝试、0 次失败 |
+| 分场景结果 | native、wasm-gc 各自的 `正/零/负` 配对数：两种复数查询各 10/0/0，普通查询 0/0/10，自建适配页整页热渲染 7/0/3 |
+| 回本点 | native 普通热查询的反向交叉约 161 次查询（模型估计，实测未确认） |
+| 截止状态 | Q4 阻断，公开路径耗时 384.390 秒（6 分 24.390 秒），发布 dry-run 返回 HTTP 409；已向 [MoPress](https://github.com/biyuehu/mopress/issues/3)、[HexEditor](https://github.com/R00TK17/moonbit-HexEditor/issues/2)、[tokencalc-mbt](https://github.com/xy200303/tokencalc-mbt/issues/1) 发出邀约，截至 12 月 3 日 19:55:21（北京时间） 均暂未收到回复。另在 [YanFangNie/moongettext #2 评论](https://github.com/YanFangNie/moongettext/issues/2#issuecomment-7376408526)分享互操作矩阵 |
+
+[证据索引](docs/evidence-index.md) · [干净克隆复验入口](docs/evidence-index.md#轮-7-q4-干净克隆复验)
+
 moonmo 是用纯 MoonBit 独立实现的 GNU gettext 运行时。它从编译好的 MO 字节查询普通、上下文和复数译文。项目用同一组查询与同类实现 `YanFangNie/moongettext` 0.1.1 和 Python GNUTranslations 做了对照。[互操作记录](https://github.com/LP-XXX/moonmo/blob/main/interop/README.md)
 
 Node.js 24 下的 JS 后端正式支持五个公共包：根包、`mo`、`plural`、`fs` 和 `adapters/moonpug`。 [JS 实测与范围](docs/polish6-js.md)
