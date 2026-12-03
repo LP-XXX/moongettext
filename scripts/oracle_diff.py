@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from build_fixtures import malformed_images
-from plural_samples import SAMPLES
+from plural_samples import CAT_FIXTURES, SAMPLES
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "fixtures"
@@ -35,18 +35,19 @@ def metadata(catalog):
     }
 
 
-def queries(catalog):
+def queries(fixture):
+    msg, plural = ("cat", "cats") if fixture in CAT_FIXTURES else ("lamp", "lamps")
     yield ["metadata"]
-    for key in ("", "Ready", "Open", "Untranslated", "blank", "absent", "lamp"):
+    for key in ("", "Ready", "Open", "Untranslated", "blank", "absent", msg):
         yield ["gettext", key]
     for ctx, key in (("menu", "Open"), ("status", "Open"), ("other", "Open"),
-                     ("inventory", "lamp"), ("", "Ready")):
+                     ("inventory", msg), ("", "Ready")):
         yield ["pgettext", ctx, key]
-    for n in SAMPLES.get(catalog.info().get("language"), (0, 1, 2, 5)):
-        yield ["ngettext", "lamp", "lamps", n]
-        yield ["npgettext", "inventory", "lamp", "lamps", n]
+    for n in SAMPLES.get(fixture, (0, 1, 2, 5)):
+        yield ["ngettext", msg, plural, n]
+        yield ["npgettext", "inventory", msg, plural, n]
         yield ["ngettext", "missing", "missing plural", n]
-        yield ["npgettext", "other", "lamp", "lamps", n]
+        yield ["npgettext", "other", msg, plural, n]
 
 
 def python_rows(path, reject_at_load):
@@ -77,7 +78,7 @@ def python_rows(path, reject_at_load):
                 observed = {"error": "ZeroDivisionError"}
             yield row(["checked_" + method, *args], QUERY_ERRORS[path.stem], python=observed)
         return
-    for query in queries(catalog):
+    for query in queries(path.stem.rsplit("_", 1)[0]):
         method, *args = query
         value = metadata(catalog) if method == "metadata" else getattr(catalog, method)(*args)
         yield row(query, value)

@@ -10,7 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # Include both sides of modulo transitions, the second century, and UInt32 max.
 BOUNDARIES = [0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 19, 20, 21, 22, 99, 100, 101,
               102, 103, 104, 105, 110, 111, 199, 200, 201, 4294967295]
+# Keys identify PO files; variants retain their real Language header.
+CAT_FIXTURES = ("ru_variant", "uk", "pl_variant", "ga", "cy", "mt", "is", "mk")
+CAT_COUNTS = sorted(set(BOUNDARIES).union(range(26), range(109, 116)))
 SAMPLES = {
+    **dict.fromkeys(CAT_FIXTURES, CAT_COUNTS),
     **dict.fromkeys(("ar", "cs", "ja", "ko", "lt", "sl"), BOUNDARIES),
     "en": [0, 1, 2, 5, 100],
     "fr": [0, 1, 2, 10],

@@ -1,0 +1,18 @@
+# Original MoonGettext messages. SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: MoonGettext 0.1\n"
+"Language: is\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n % 10 != 1 || n % 100 == 11);\n"
+
+msgid "cat"
+msgid_plural "cats"
+msgstr[0] "köttur"
+msgstr[1] "kettir"
+
+msgctxt "inventory"
+msgid "cat"
+msgid_plural "cats"
+msgstr[0] "🐈 köttur"
+msgstr[1] "🐈 kettir"
