@@ -110,7 +110,7 @@ Paired timing against `YanFangNie/moongettext` 0.1.1 on the same machine and wor
 
 - Plural queries: this library is stably faster on both native and wasm-gc (10/0/0);
 - Plain queries: after one targeted optimization round, native shows no stable winner (6/0/4) and wasm-gc is stably faster here (9/0/1); before the optimization, the other library was stably faster on both backends;
-- Whole-page rendering: no stable difference resolved (7/0/3). The page is a self-built adapter page — the moonpug 0.2.1 release ships no example page, so it was assembled from its five adapter test blocks; both sides share the same template and render entry, and outputs are byte-identical.
+- Whole-page rendering: the round-7 first measurement resolved no stable difference (7/0/3); after the optimization, the re-measurement is stably faster here (native 9/0/1, wasm-gc 10/0/0). The page is a self-built adapter page — the moonpug 0.2.1 release ships no example page, so it was assembled from its five adapter test blocks; both sides share the same template and render entry, and outputs are byte-identical.
 
 Raw data and reproduction steps: [performance record](docs/perf.md) and the [opt1 re-measurement report](docs/perf-opt1-2026-12-03.md).
 
