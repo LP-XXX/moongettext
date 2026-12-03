@@ -1,17 +1,18 @@
 ///|
 /// The framing is test transport. A trap or unexpected error fails the process.
-fn exercise(bytes : Bytes) -> Bool raise {
+fn exercise(bytes : Bytes) -> String raise {
   let cat = @moongettext.Catalog::from_bytes(bytes) catch {
-    Mo(_) | Plural(_) => return false
+    Mo(_) | Plural(_) as err => return "\{err}"
     other => raise other
   }
   check_catalog(cat, bytes)
-  true
+  "OK"
 }
 
 ///|
-fn run(path : String, expected : String) -> Unit raise {
+fn run(path : String, expected : String, report : String?) -> Unit raise {
   let batch = @files.read_file_to_bytes(path)
+  let outcomes : Array[String] = []
   let mut pos = 0
   let mut count = 0
   let mut accepted = 0
@@ -25,16 +26,22 @@ fn run(path : String, expected : String) -> Unit raise {
     guard length >= 0 && length <= batch.length() - pos else {
       fail("invalid frame")
     }
-    let valid = exercise(batch[pos:pos + length].to_owned()) catch {
+    let outcome = exercise(batch[pos:pos + length].to_owned()) catch {
       error => fail("frame \{count}: \{error}")
     }
-    if valid {
+    if report is Some(_) {
+      outcomes.push(outcome)
+    }
+    if outcome == "OK" {
       accepted += 1
     }
     pos += length
     count += 1
   }
   assert_eq(count.to_string(), expected)
+  if report is Some(output) {
+    @files.write_bytes_to_file(output, @utf8.encode(outcomes.join("\n")))
+  }
   println(
     "\{count} mutations: \{accepted} accepted, \{count - accepted} typed rejections",
   )
@@ -42,8 +49,9 @@ fn run(path : String, expected : String) -> Unit raise {
 
 ///|
 fn main {
-  guard @env.args() is [_, path, count] else {
-    abort("expected bundle and frame count")
+  match @env.args() {
+    [_, path, count] => try! run(path, count, None)
+    [_, path, count, output] => try! run(path, count, Some(output))
+    _ => abort("expected bundle, frame count and optional report path")
   }
-  try! run(path, count)
 }
