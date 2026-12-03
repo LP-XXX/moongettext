@@ -26,6 +26,15 @@
 - Added a runnable English, French and Czech football scoreboard with embedded catalogs, goal events and translated match outcomes. Two tests cover scoring, invalid inputs and localized results. [Example](examples/scoreboard/main.mbt)
 - Verified 95/95 tests on native, wasm and wasm-gc, the default and three explicit warning-denying checks, and the repository formatting check.
 
+### Polish round 4
+
+- Expanded from 21 to 29 languages with Turkish, Breton, German, Spanish, Italian, Portuguese, Dutch and Finnish. Kept the independent four-slot Welsh day catalog. The nine day POs add 27 GNU MO files and 5,538 Python rows per target. Breton selects slots 4, 3 and 0 around one million. [Rules and sources](fixtures/README.md)
+- Verified 17,612 GNUTranslations rows and 34 SPEC policy rows per target. Seed 20261203 yielded 111,772 Python comparisons over 3,000 additional random catalogs. Each backend handled 96,000 random byte mutations and 286,720 distinct per-fixture mutations with identical per-input results and zero panics. [Differential report](docs/oracle-diff.md)
+- Measured native, wasm and wasm-gc on the round-2 100,000-message workload in one interleaved eight-run session. Native median construction took 143.11 ms and singular-key lookup took 1,039.48 ns/query. [Cross-target medians](docs/perf.md)
+- Added a [contribution guide](CONTRIBUTING.md) and an [API reference](docs/api.md) covering the five public packages in SPEC v1.1.
+- Added a [trilingual duration converter](examples/duration/main.mbt) with embedded catalogs and independent plural lookup for both units. All three targets built and ran the demo, passed 105/105 tests and passed warning-denying checks. The default warning check and repository formatting check also passed.
+- On Moon/moonrun 0.1.20261126 for Windows, a CLI usage error exits with code 2 on all three targets. The wasm-gc toolchain sends the application's `eprintln` usage line to stdout. This reproduced in both the converter and the existing scoreboard via `moon run`, and in the converter under direct `moonrun`. Native and plain wasm send it to stderr.
+
 ## v0.1.0
 
 | Commits | Delivered |
