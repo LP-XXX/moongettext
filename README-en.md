@@ -1,104 +1,41 @@
 # moonmo
 
-**A zero-dependency, production-grade, read-only .mo runtime validated by large-scale GNU/Python differential and mutation testing**
+[![CI](https://github.com/LP-XXX/moonmo/actions/workflows/ci.yml/badge.svg)](https://github.com/LP-XXX/moonmo/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [中文版](README.md)
 
-moonmo is an independent implementation of the GNU gettext runtime in pure MoonBit. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate modules handle file loading and connect catalogs to moonpug. The interoperability suite compares moonmo with `YanFangNie/moongettext` 0.1.1 and Python GNUTranslations. [Interoperability results](https://github.com/LP-XXX/moonmo/blob/main/interop/README.md)
+`moonmo` is a GNU gettext `.mo` **runtime** written in pure MoonBit: load a compiled MO catalog and look up ordinary, contextual, and plural messages. It is runtime-only — no PO parsing or compilation toolchain. This is an independent implementation, written against the public GNU gettext format specification and observable behavior. `YanFangNie/moongettext` in the same ecosystem is a full toolkit including the PO toolchain; the two projects differ in scope, and the interoperability and performance figures below were measured directly against it.
 
-The JS backend supports the root, `mo`, `plural`, `fs` and `adapters/moonpug` public packages on Node.js 24. [JS verification and scope](docs/polish6-js.md)
+Published as `LP-XXX/moonmo 0.1.0` on [mooncakes](https://mooncakes.io/docs/LP-XXX/moonmo), verified by consuming it with `moon add` from an empty directory.
 
-## Judging verification entry
+## Features
 
-The round 6 judging CODE_SHA is `0056b627e4c9828c79dff291a16f2212df0377cf`. Run from a repository containing that commit, with `moonmo-eval` available as a new sibling directory. The round 6 five-step run took 8.4193 s with the toolchain installed and registry cache populated.
+- Reads MO revision 0.0, little- or big-endian; the core takes only `Bytes`, no file-system dependency;
+- `gettext`, `pgettext`, `ngettext`, and `npgettext` lookups, plus a `try_*` family that distinguishes "missing" from an explicitly empty translation;
+- A self-contained `Plural-Forms` lexer, parser, and evaluator — nothing is delegated to the host language;
+- Strict load-time validation (offsets, ordering, charset, plural slots, …) with specific error types instead of silent acceptance;
+- Accepts UTF-8 catalogs, or pure 7-bit ASCII when no charset is declared;
+- Zero-dependency core; separate packages provide file loading (`fs`) and a moonpug template-engine adapter;
+- The same test suite passes on native, wasm, wasm-gc, and js.
 
-```text
-git clone "." "../moonmo-eval"
-cd "../moonmo-eval"
-git checkout 0056b62
-moon version --all
-moon run --target wasm-gc "examples/scoreboard"
-```
-
-Expected stdout contains 12 nonempty lines with blank lines between languages.
-
-```text
-Scoreboard
-Home · 2 goals
-Away · 1 goal
-Home wins
-
-Tableau des scores
-Domicile · 2 buts
-Extérieur · 1 but
-Victoire à domicile
-
-Výsledková tabule
-Domácí · 2 góly
-Hosté · 1 gól
-Domácí vítězí
-```
-
-```sh
-moon test --target native
-moon test --target wasm
-moon test --target wasm-gc
-moon test --target js
-moon check --deny-warn
-moon check --deny-warn --target native
-moon check --deny-warn --target wasm
-moon check --deny-warn --target wasm-gc
-moon fmt --check
-```
-
-Each of the four targets passed 107/107 tests. All four warning checks and the formatting check exited 0. Native tests require a C toolchain. The external moonpug consumer passed 16 render assertions on each of native, wasm and wasm-gc, including a catalog switch after compilation. [Round 6 verification](docs/polish6-baseline.md)
-
-### December 2026 season changes
-
-- Implemented the pure MoonBit revision 0.0 reader for both byte orders, the plural evaluator, and missing, empty and translated lookup semantics. The file adapter and two moonpug callbacks support fixed and switchable catalogs. [b2014f1](https://github.com/LP-XXX/moonmo/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
-- Covered 29 languages, 36 PO files and 108 GNU catalogs in three layouts and 32 synthetic fixtures. Each target matched 17,612 Python results and 34 SPEC policy cases with zero differences. [83655e8](https://github.com/LP-XXX/moonmo/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
-- Seed 20261203 produced 3,000 catalogs and 111,772 query comparisons. The 96,000 random and 286,720 fixture mutations (382,720 total) agreed on all three targets with zero panics. [bfdd411](https://github.com/LP-XXX/moonmo/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
-- Optimized ordinary lookup and measured 100,000 messages. Round 4 construction medians were 143.11 / 133.86 / 89.23 ms and singular hits took 1,039.48 / 869.96 / 812.14 ns/query (native / wasm / wasm-gc). [710abfa](https://github.com/LP-XXX/moonmo/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moonmo/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
-- Delivered three trilingual apps and the demo tools, bilingual READMEs, tutorial, API reference and contribution guide. All three targets passed 105/105. [4571719](https://github.com/LP-XXX/moonmo/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
-
-[Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Fixture provenance](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md)
-
-### Six-step verification script
-
-Check that `moon version --all` works. The local acceptance run used `moon 0.1.20261126`. From the repository root, run the script for your shell. Moon resolves moonpug and the file adapter's dependencies from the workspace manifests. [Install MoonBit](https://www.moonbitlang.com/download/)
-
-**Windows PowerShell**
-
-```powershell
-.\scripts\verify_all.ps1
-```
-
-**Bash on Linux or macOS, or Git Bash on Windows**
+## Installation
 
 ```bash
-bash scripts/verify_all.sh
+moon add LP-XXX/moonmo
 ```
 
-| Step | What to look for |
-| --- | --- |
-| 1 | Byte order, revision, entry count, charset and plural formula for both French MO layouts |
-| 2 | The translation of `Ready`, two meanings of `Open`, a missing key and an explicitly empty translation |
-| 3 | English, French, Russian and Polish plural indices and translations. Compare French at 0 and Russian and Polish at 21 |
-| 4 | The same compiled template rendered in English and then Russian |
-| 5 | Native and wasm-gc write their full query streams to separate files for a byte comparison |
-| 6 | Three target test suites check the committed golden data. With Python 3 available, the script also runs a live comparison |
+Add this to the `moon.pkg` of the consuming package:
 
-The last line begins with `SUMMARY: 6/6 steps PASS` on success. Without Python it includes `live Oracle: SKIP`. Steps 1–6 use committed MO files and golden data. Both scripts have been exercised on Windows with a normal PATH and with Python and msgfmt hidden.
+```moonbit
+import {
+  "LP-XXX/moonmo",
+}
+```
 
-## Documentation
+## Minimal example
 
-Project guides are in Chinese. [Judging record](docs/submission-check.md) · [Tutorial](docs/tutorial.md) · [API reference](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Frozen specification](SPEC.md)
-
-## Quick start and API
-
-Follow a two-message catalog through loading, plural queries, language switching and fallback. [Step-by-step tutorial (Chinese)](docs/tutorial.md)
-
-The root module archive contains the root package, `mo` and `plural`. The file and moonpug adapters each have their own module manifest. The examples and fixtures run from a source checkout. Run `moon run --target wasm-gc examples/demo` there for the demonstration. Once the package is available on Mooncakes, run `moon add LP-XXX/moonmo` from the caller's module. To use local source, include this repository's root module in your Moon workspace and add `import { "LP-XXX/moonmo@0.1.0" }` to the caller's `moon.mod`. With either setup, add `import { "LP-XXX/moonmo" }` to its `moon.pkg`. This function takes the bytes of a French catalog.
+This function takes caller-provided French MO bytes and returns a contextual translation. Passing `fixtures/mo/fr_le.mo` yields `Ouvrir la carte`:
 
 ```moonbit
 fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
@@ -107,109 +44,104 @@ fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
 }
 ```
 
-With `fixtures/mo/fr_le.mo` the result is `Ouvrir la carte`. On a target with filesystem access, `LP-XXX/moonmo/fs` also provides `load_catalog_from_file(path)`. The Wasm demo embeds its MO bytes at build time. [Demo source](https://github.com/LP-XXX/moonmo/blob/main/examples/demo/main.mbt)
+When the runtime can read files, `load_catalog_from_file(path)` from `LP-XXX/moonmo/fs` does the same job. For a quick look, run `moon run --target wasm-gc examples/demo`.
 
-| API | Behavior |
-| --- | --- |
-| `Catalog::from_bytes` / `Catalog::empty` | Build a read-only MO catalog or start with an empty catalog for source fallback |
-| `gettext` / `pgettext` | Look up a message ID, optionally in context. Missing keys return the source text |
-| `ngettext` / `npgettext` | Supply singular and plural source text and a `UInt64` count. The contextual method also takes a context |
-| `try_gettext` / `try_pgettext` | Return `String?` so callers can distinguish missing keys from empty translations |
-| `try_ngettext_checked` / `try_npgettext_checked` | Supply a singular key, count and optional context. Evaluation errors and unavailable slots raise specific errors |
-| `metadata()` / `plural_rule()` / `len()` | Inspect headers, the compiled rule or the entry count, which includes a stored metadata header |
-| `mo.parse_mo` / `plural.parse_expr` / `PluralRule::parse` | Inspect the binary layout, parse an expression or parse a complete plural declaration |
-| `make_translator` / `make_switchable_translator` | Connect a fixed catalog or a switchable catalog reference to moonpug's `translate` callback |
+## Example programs
 
-### Trilingual checklist
-
-Display the same tasks in English, Chinese and French. The title and remaining count come from three embedded GNU catalogs. Task names retain the text the user entered.
+The repository ships three trilingual apps and a lookup tool. All translations come from real GNU MO files; regenerate a catalog with `msgfmt` after editing its PO source:
 
 ```sh
-moon run --target wasm-gc examples/todo
-```
-
-Choose `en`, `zh` or `fr` to supply your own tasks. Tasks after `--done` are complete. A language argument alone produces an empty list. The following command shows one open task and one completed task, ending with `1 tâche restante`.
-
-```sh
-moon run --target native examples/todo -- fr "Relire le texte" --done "Créer le fichier"
-```
-
-The same arguments work on `native`, `wasm` and `wasm-gc`. After editing a translation, regenerate its MO from the repository root, for example with `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`. [Checklist source](https://github.com/LP-XXX/moonmo/blob/main/examples/todo/main.mbt)
-
-### Trilingual football scoreboard
-
-Display a 2–1 match in English, French and Czech, including goal counts and the result. Append `-- cs home away away` to score your own match. Each team name records one goal for that team. A language argument alone starts at 0–0. [Scoreboard source](https://github.com/LP-XXX/moonmo/blob/main/examples/scoreboard/main.mbt)
-
-```sh
-moon run --target wasm-gc examples/scoreboard
-```
-
-### Trilingual duration converter
-
-Convert minutes into hours and remaining minutes. The default displays 125 minutes in English, Chinese and French, selecting a plural form independently for each unit. Append `-- fr 61` to print `Durée · 1 heure · 1 minute`. Choose `en`, `zh` or `fr` and a nonnegative decimal minute count up to the UInt64 maximum. The same arguments work on all three targets. [Converter source](https://github.com/LP-XXX/moonmo/blob/main/examples/duration/main.mbt)
-
-```sh
-moon run --target wasm-gc examples/duration
-```
-
-### Lookup and Wasm examples
-
-The lookup tool writes the translation or source fallback to standard output. Its exit code is 2 for invalid arguments and 1 for file or catalog errors.
-
-```sh
+moon run --target wasm-gc examples/todo        # to-do list in English, Chinese, French
+moon run --target wasm-gc examples/scoreboard  # football scoreboard in English, French, Czech
+moon run --target wasm-gc examples/duration    # duration formatting, plural forms follow the count
 moon run --target native examples/lookup -- fixtures/mo/fr_le.mo Open --context menu
-moon run --target wasm examples/wasm
-moon run --target wasm-gc examples/wasm
 ```
 
-The first command prints `Ouvrir la carte`. The Wasm examples embed a big-endian Arabic catalog and show all six plural slots for counts 0, 1, 2, 3, 11 and 100.
+## API at a glance
+
+| Entry point | Convention |
+| --- | --- |
+| `Catalog::from_bytes` / `Catalog::empty` | Build a read-only catalog from MO bytes, or an empty catalog for source-text fallback |
+| `gettext` / `pgettext` | Look up by message ID, or by context + message ID; missing entries return the source text |
+| `ngettext` / `npgettext` | Pass singular source, plural source, and a `UInt64` count; the contextual form takes a context too |
+| `try_gettext` / `try_pgettext` | Return `String?` directly, distinguishing missing from explicitly empty |
+| `try_ngettext_checked` / `try_npgettext_checked` | Need only the singular key and count, context optional; evaluation failures raise specific errors |
+| `metadata()` / `plural_rule()` / `len()` | Inspect the structured header, the compiled plural rule, or the entry count (which includes the stored metadata header) |
+| `mo.parse_mo` / `plural.parse_expr` / `PluralRule::parse` | Inspect an MO layout, parse an expression, or parse a full plural declaration on their own |
+| `make_translator` / `make_switchable_translator` | Connect a fixed or switchable catalog reference to moonpug's `translate` callback |
+
+See the [tutorial](docs/tutorial.md) and the [API reference](docs/api.md) for more.
 
 ## Architecture
 
-Arrows point from caller to dependency. The file and template adapters use the root package. The binary reader and plural engine are independent of each other.
+The file adapter and the template adapter both call the root package. The root package uses `mo` to validate and read catalogs and `plural` to build and evaluate plural rules; the two lower-level packages are independent of each other.
 
 ```mermaid
 flowchart LR
-    accTitle: moonmo package dependencies
-    accDescr: File and template adapters use Catalog, which uses the binary reader and the plural engine.
-    fs["fs · files to Bytes"] --> catalog
-    pug["adapters/moonpug · translation callback"] --> catalog
-    demo["examples/demo · embedded MO"] --> catalog
-    demo --> pug
-    catalog["Catalog · lookup and fallback"] --> mo["mo · validation and metadata"]
-    catalog --> plural["plural · lexer, parser and evaluation"]
+    fs["fs · file → Bytes"] --> catalog
+    pug["adapters/moonpug · translate callback"] --> catalog
+    catalog["Catalog · lookup and fallback"] --> mo["mo · binary validation and metadata"]
+    catalog --> plural["plural · lexing, parsing, evaluation"]
 ```
 
-## Test matrix and results
+## Verification
 
-| SPEC §6.1 | Coverage |
-| --- | --- |
-| Byte order | 29 languages, 36 PO files, each tested in LE, BE and hashless layouts |
-| Queries | All four APIs, context isolation and singular lookup of plural entries |
-| Plural rules | The en/fr/ru/pl reference counts, 27 counts each for ar/cs/ja/ko/lt/sl, 44 each for the Russian, Ukrainian, Polish, Irish, Welsh, Maltese, Icelandic and Macedonian cat fixtures, and 44 each for the ar/lt/lv/ro/cs/sk/sl/hr book fixtures. The nine day fixtures cover at least 44 counts each, with additional million-boundary checks for Breton, Spanish, Italian and Portuguese. Tests also cover precedence, right-associative conditionals and short-circuiting |
-| Missing and empty | Keys omitted by GNU msgfmt, explicit empty values and plural slots, metadata and source fallback |
-| Encoding | Multilingual UTF-8, undeclared ASCII and invalid UTF-8. A catalog over 16 MiB contains 4,096 messages with 1,024 lantern emoji per plural slot |
-| Errors and boundaries | Typed header, offset, terminator, ordering, charset, rule and slot errors. Folded metadata, UInt64 maximum and signed adapter count limits |
-| Target parity | native, wasm, wasm-gc and Node JS pass 107/107 tests each. Native and wasm-gc produce identical 1,751,652-byte JSON files |
+```bash
+moon test --target native
+moon test --target wasm
+moon test --target wasm-gc
+moon test --target js
+moon check --deny-warn
+moon fmt --check
+```
 
-The live differential suite covers 140 fixtures and 17,646 rows per target. Python supplies 17,612 expected results and the SPEC defines 34 strict policy results. All four targets had zero differences. MoonBit tests also check all 17,646 committed rows. [Fixture matrix](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md) · [Differential report](docs/oracle-diff.md)
+Results (2026-12-03, commit `2079f86`):
 
-The round 5 fuzz and mutation results were archived on native, wasm and wasm-gc. In that run, seed `20261203` generated 3,000 random catalogs with 111,772 Python comparisons per target. Each of those three targets also processed 96,000 random mutations and 286,720 mutations of committed fixtures. The checks cover loading, rejection diagnostics and queries on accepted inputs. Reproduce with `python scripts/fuzz_catalogs.py` and `python scripts/mutate_fixtures.py`.
+- 109/109 tests pass on each of the four targets; the five public JS packages pass 78/78 under Node 24;
+- Interoperability matrix: with GNU msgfmt and `YanFangNie/moongettext` 0.1.1 as the two producers, six parties cross-check 190/190 entries identically; 7 real MO catalogs from Sphinx, Spyder, and Django match Python on all 76 queries;
+- Live differential testing: 17,646 lines of output checked per target, zero differences against the Python baseline;
+- Mutation testing: a fixed seed generated 3,000 random catalogs and 382,720 mutants; three targets agree throughout, with zero panics.
+
+Details: [differential method and summary](docs/oracle-diff.md), [interoperability record](interop/README.md), [evidence index](docs/evidence-index.md).
 
 ## Performance
 
-In round 4, eight fresh processes per backend loaded the same 100,000-message MO. Median construction took **143.11 ms on native, 133.86 ms on wasm and 89.23 ms on wasm-gc**. Median singular-key lookup took **1,039.48, 869.96 and 812.14 ns/query**, respectively, over 200,000 lookups per process. [Host, timing boundaries and reproduction command](docs/perf.md)
+Paired timing against `YanFangNie/moongettext` 0.1.1 on the same machine and workload (10 pairs per cell):
+
+- Plural queries: this library is stably faster on both native and wasm-gc (10/0/0);
+- Plain queries: after one targeted optimization round, native shows no stable winner (6/0/4) and wasm-gc is stably faster here (9/0/1); before the optimization, the other library was stably faster on both backends;
+- Whole-page rendering: no stable difference resolved (7/0/3). The page is a self-built adapter page — the moonpug 0.2.1 release ships no example page, so it was assembled from its five adapter test blocks; both sides share the same template and render entry, and outputs are byte-identical.
+
+Raw data and reproduction steps: [performance record](docs/perf.md) and the [opt1 re-measurement report](docs/perf-opt1-2026-12-03.md).
 
 ## GNU and Python semantics
 
-GNU msgfmt omits untranslated PO entries. If the MO explicitly stores an empty translation, `try_gettext` returns `Some("")` and the convenience API returns an empty string. Missing entries and plural evaluation errors in convenience queries trigger source fallback. Source plurals select the singular only at `n == 1`. Use `metadata()` for structured headers and the empty message ID for the raw header.
+When GNU msgfmt compiles an original PO file, empty untranslated entries disappear from the MO. If an MO does keep a zero-length translation, `try_gettext` returns `Some("")` and the convenience API returns the empty string; fallback happens only for missing entries, or when a convenience plural lookup hits an evaluation error, and source plurals select the singular form by `n == 1`. A plain lookup that hits a plural entry follows Python and takes the `plural(1)` slot (GNU libintl takes slot 0), falling back to slot 0 when that index is invalid or the slot is missing. The full contract is in the [frozen spec](SPEC.md).
 
-Ordinary lookup of a plural entry uses Python's `plural(1)` slot. GNU libintl uses slot 0, so a custom rule can produce different answers. moonmo tries slot 0 when its selected index is invalid or missing. Loading accepts revision 0.0 with UTF-8 or undeclared 7-bit ASCII. Lookup uses the sorted original table. If a hash table is present, the loader checks its bounds. [Frozen SPEC](SPEC.md) · [Design notes](docs/defense-notes.md)
+To check your own catalog, run `python scripts/verify_external_mo.py --mo /path/to/catalog.mo` (use `--po` for a PO file); the script verifies entry by entry in a temporary directory and your translation assets stay on your machine.
 
-To check a local catalog, run `python scripts/verify_external_mo.py --mo /path/to/catalog.mo`. For PO input, use `--po /path/to/catalog.po` and optionally `--msgfmt` to locate the GNU tool. The script compares entries in a temporary directory. External assets stay on your machine.
+## Contest and judging
 
-## License and references
+This project is an entry in the December 2026 season of the MoonBit Hackathon. A one-page judging summary, the verification script, and all evidence (commit SHAs, CI runs, raw benchmark data, outreach records) are collected in the [evidence index](docs/evidence-index.md). One command runs the six-step verification:
 
-The code and original PO/MO fixtures use Apache-2.0. Upstream documentation prose has licenses that vary by source and date. The project distributes its own translations. The provenance record lists upstream versions, paths and licensing decisions. [LICENSE](LICENSE) · [Third-party provenance](THIRD_PARTY_NOTICES.md)
+```powershell
+.\scripts\verify_all.ps1   # Windows
+```
 
-The binary format, plural expressions and reference lookup behavior follow the GNU gettext manual and Python's standard library. The moonpug integration is exercised by rendering tests. [GNU MO format](https://www.gnu.org/software/gettext/manual/html_node/MO-Files.html) · [GNU plural forms](https://www.gnu.org/software/gettext/manual/html_node/Plural-forms.html) · [Python gettext](https://docs.python.org/3/library/gettext.html) · [moonpug callback verification](docs/spike-moonpug.md)
+```bash
+bash scripts/verify_all.sh # Linux / macOS / Git Bash
+```
+
+On success the last line starts with `SUMMARY: 6/6 steps PASS`. Minimal migration invitations were sent to three real projects — MoPress, HexEditor, and tokencalc-mbt (see the evidence index) — and the interoperability matrix was shared in [YanFangNie/moongettext #2](https://github.com/YanFangNie/moongettext/issues/2#issuecomment-7376408526).
+
+## Documentation
+
+[Tutorial](docs/tutorial.md) · [API reference](docs/api.md) · [Judging record](docs/submission-check.md) · [Evidence index](docs/evidence-index.md) · [Contributing](CONTRIBUTING.md) · [Frozen spec](SPEC.md)
+
+## Sources
+
+The format, plural expressions, and reference lookup behavior follow the GNU gettext manual and the Python standard library; no code was copied from GNU gettext or any other existing implementation. [GNU MO files](https://www.gnu.org/software/gettext/manual/html_node/MO-Files.html) · [GNU plural forms](https://www.gnu.org/software/gettext/manual/html_node/Plural-forms.html) · [Python gettext](https://docs.python.org/3/library/gettext.html)
+
+## License
+
+Project code and the checked-in PO/MO test assets are under [Apache-2.0](LICENSE). Upstream versions, file paths, and audit decisions are recorded in the [third-party notices](THIRD_PARTY_NOTICES.md).
