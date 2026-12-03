@@ -46,6 +46,10 @@ bash scripts/verify_all.sh
 
 The last line begins with `SUMMARY: 6/6 steps PASS` on success. Without Python it includes `live Oracle: SKIP`. Steps 1–6 use committed MO files and golden data. Both scripts have been exercised on Windows with a normal PATH and with Python and msgfmt hidden.
 
+## Documentation
+
+Project guides are in Chinese. [Tutorial](docs/tutorial.md) · [API reference](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Frozen specification](SPEC.md)
+
 ## Quick start and API
 
 Follow a two-message catalog through loading, plural queries, language switching and fallback. [Step-by-step tutorial (Chinese)](docs/tutorial.md)

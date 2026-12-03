@@ -46,6 +46,10 @@ bash scripts/verify_all.sh
 
 成功时最后一行以 `SUMMARY: 6/6 steps PASS` 开头。没有 Python 时，最后一栏为 `live Oracle: SKIP`。步骤 1–6 使用入库的 MO 和黄金数据，运行时无需调用 msgfmt。两种脚本均已在 Windows 上分别以正常 PATH 和隐藏 Python、msgfmt 的 PATH 验证。
 
+## 文档索引
+
+[入门教程](docs/tutorial.md) · [API 参考](docs/api.md) · [贡献指南](CONTRIBUTING.md) · [冻结规格](SPEC.md)
+
 ## 快速开始与 API
 
 从两个词条开始，依次练习加载、复数、换语言与回退。[入门教程](docs/tutorial.md)
