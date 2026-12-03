@@ -1,8 +1,8 @@
 # MoonGettext
 
-MoonGettext 是纯 MoonBit 的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
+[English](README-en.md)
 
-**English summary.** MoonGettext reads GNU MO revision 0.0 catalogs from bytes. Its core uses only the MoonBit standard library. Separate modules provide file loading and a translation callback for moonpug. The verification scripts exercise three backends, compare serialized results byte for byte, and optionally check them against Python’s GNUTranslations.
+MoonGettext 是纯 MoonBit 的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
 
 ## 五分钟验收路径
 
@@ -128,13 +128,17 @@ flowchart LR
 
 实时差分覆盖 113 个夹具，每个目标检查 12,108 行，其中 12,074 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 12,108 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
 
-固定种子 `20261203` 生成 2,000 个随机目录，三个目标各与 Python 对照 74,152 条查询。另有 32,000 个随机变异体和 115,712 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。10 万消息目录的构建、查询与内存实测见[性能记录](docs/perf.md)。
+固定种子 `20261203` 生成 2,000 个随机目录，三个目标各与 Python 对照 74,152 条查询。另有 32,000 个随机变异体和 115,712 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。
+
+## 性能摘要
+
+在 100,000 条消息的基准中，Native、wasm、wasm-gc 的目录构建时间中位数分别为 92.40、111.47、80.74 ms。Native 缓存单数槽位后，普通查询命中复数条目的耗时从 1,195.29 降至 834.09 ns/次，降低 30.2%。Wasm 测量包含运行时开销。机器、工具版本、峰值内存与计时范围见[性能记录](docs/perf.md)。
 
 ## GNU 与 Python 语义
 
 GNU msgfmt 编译原创 PO，空的未翻译项会从 MO 中消失。MO 若保留了一个长度为零的译文，`try_gettext` 返回 `Some("")`，便捷 API 也返回空串。只有缺失或便捷复数查询遇到求值错误时才回退；源文复数按 `n == 1` 选单数。业务应通过 `metadata()` 查看头字段，空消息 ID 留给原始元数据。
 
-普通查询命中复数条目时，本库按 Python 取 `plural(1)` 的槽位。GNU libintl 取槽 0；自定义规则可能使二者不同。本库在该索引无效或缺槽时尝试槽 0。加载只接受 revision 0.0、UTF-8 或无编码声明的纯 ASCII。查找以有序原文表为准，带哈希表的文件也经过范围校验。[冻结规格](SPEC.md) · [答辩讲稿](docs/defense-notes.md)
+普通查询命中复数条目时，本库按 Python 取 `plural(1)` 的槽位。GNU libintl 取槽 0；自定义规则可能使二者不同。本库在该索引无效或缺槽时尝试槽 0。加载只接受 revision 0.0、UTF-8 或无编码声明的纯 7-bit ASCII。查找以有序原文表为准，带哈希表的文件也经过范围校验。[冻结规格](SPEC.md) · [答辩讲稿](docs/defense-notes.md)
 
 要核验自己的目录，可运行 `python scripts/verify_external_mo.py --mo /path/to/catalog.mo`。若手头是 PO，可用 `--po /path/to/catalog.po`，并按需用 `--msgfmt` 指定 GNU 工具。脚本在临时目录逐项核对，外部翻译资产留在本机。
 
