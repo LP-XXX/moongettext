@@ -1,5 +1,8 @@
 import {
   "moongettext",
+  "moongettext/mo",
+  "moongettext/plural",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/x/fs" @files,
   "moonbitlang/core/env",
 }
