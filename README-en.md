@@ -9,15 +9,15 @@ MoonGettext is a pure MoonBit GNU gettext runtime. Give it the bytes of a compil
 Run these commands from the repository root. The first command clones the current local commits into a new sibling directory. Choose a destination that does not already exist. The commands work in PowerShell and Bash.
 
 ```sh
-git clone . ../moongettext-polish3-check
-cd ../moongettext-polish3-check
+git clone . ../moongettext-polish4-check
+cd ../moongettext-polish4-check
 moon test --target native
 moon test --target wasm
 moon test --target wasm-gc
 moon run --target wasm-gc examples/todo
 ```
 
-Each target should report `Total tests: 95, passed: 95, failed: 0.` The checklist shows `2 tasks left`, `剩余 2 项任务` and `2 tâches restantes`. You need Git, MoonBit and a C toolchain for Native. When resolving workspace dependencies for the first time, Moon needs registry access or a populated package cache.
+Each target should report `Total tests: 104, passed: 104, failed: 0.` The checklist shows `2 tasks left`, `剩余 2 项任务` and `2 tâches restantes`. You need Git, MoonBit and a C toolchain for Native. When resolving workspace dependencies for the first time, Moon needs registry access or a populated package cache.
 
 ### Six-step verification script
 
@@ -128,15 +128,15 @@ flowchart LR
 
 | SPEC §6.1 | Coverage |
 | --- | --- |
-| Byte order | 21 languages, 27 PO files, each tested in LE, BE and hashless layouts |
+| Byte order | 29 languages, 36 PO files, each tested in LE, BE and hashless layouts |
 | Queries | All four APIs, context isolation and singular lookup of plural entries |
-| Plural rules | The en/fr/ru/pl reference counts, 27 counts each for ar/cs/ja/ko/lt/sl, 44 each for the Russian, Ukrainian, Polish, Irish, Welsh, Maltese, Icelandic and Macedonian cat fixtures, and 44 each for the ar/lt/lv/ro/cs/sk/sl/hr book fixtures. Tests also cover precedence, right-associative conditionals and short-circuiting |
+| Plural rules | The en/fr/ru/pl reference counts, 27 counts each for ar/cs/ja/ko/lt/sl, 44 each for the Russian, Ukrainian, Polish, Irish, Welsh, Maltese, Icelandic and Macedonian cat fixtures, and 44 each for the ar/lt/lv/ro/cs/sk/sl/hr book fixtures. The nine day fixtures cover at least 44 counts each, with additional million-boundary checks for Breton, Spanish, Italian and Portuguese. Tests also cover precedence, right-associative conditionals and short-circuiting |
 | Missing and empty | Keys omitted by GNU msgfmt, explicit empty values and plural slots, metadata and source fallback |
 | Encoding | Multilingual UTF-8, undeclared ASCII and invalid UTF-8. A catalog over 16 MiB contains 4,096 messages with 1,024 lantern emoji per plural slot |
 | Errors and boundaries | Typed header, offset, terminator, ordering, charset, rule and slot errors. Folded metadata, UInt64 maximum and signed adapter count limits |
-| Target parity | native, wasm and wasm-gc pass 95/95 tests each. Native and wasm-gc produce identical 1,171,925-byte JSON files |
+| Target parity | native, wasm and wasm-gc pass 104/104 tests each. Native and wasm-gc produce identical 1,752,624-byte JSON files |
 
-The live differential suite covers 113 fixtures and 12,108 rows per target. Python supplies 12,074 expected results and the SPEC defines 34 strict policy results. All three targets had zero differences. MoonBit tests also check all 12,108 committed rows. [Fixture matrix](fixtures/README.md) · [Differential report](docs/oracle-diff.md)
+The live differential suite covers 140 fixtures and 17,646 rows per target. Python supplies 17,612 expected results and the SPEC defines 34 strict policy results. All three targets had zero differences. MoonBit tests also check all 17,646 committed rows. [Fixture matrix](fixtures/README.md) · [Differential report](docs/oracle-diff.md)
 
 Seed `20261203` generates 2,000 random catalogs with 74,152 Python comparisons per target. Each target also processes 32,000 random mutations and 115,712 mutations of committed fixtures. The checks cover loading, rejection diagnostics and queries on accepted inputs. Reproduce with `python scripts/fuzz_catalogs.py` and `python scripts/mutate_fixtures.py`.
 

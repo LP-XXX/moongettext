@@ -19,6 +19,16 @@ Eight further PO files use the word “cat”, with a plain and an inventory ent
 
 Eight book catalogs (ar_book, lt_book, lv, ro, cs_book, sk, sl_book, hr) use ordinary and inventory translations. The Arabic, Latvian, Romanian, Slovenian and Croatian headers come from Sphinx 8.2.3, locale/<language>/LC_MESSAGES/sphinx.mo. Lithuanian, Czech and Slovak use the integer rules from Babel 2.16.0, babel.messages.plurals.PLURALS. Each catalog exercises every slot over 44 counts in LE, BE and hashless layouts. The four book variants supplement existing languages. Latvian, Romanian, Slovak and Croatian are new.
 
+Nine day catalogs query ordinary and contextual translations in all three layouts. Welsh keeps an independent four-slot rule with a dedicated slot for 8 and 11. Its five-slot cat fixture selects separate slots at 1, 2, 3 and 6. Turkish uses a single slot. The existing ga, mt, uk, ja and ko fixtures already exercise their day rules. [Welsh header in shared-mime-info 2.4](https://sources.debian.org/src/shared-mime-info/2.4-5/po/cy.po/) · [Turkish header in GNU sed 4.2.2](https://sources.debian.org/src/sed/4.2.2-4/po/tr.po/)
+
+| Day fixture | Pinned Budgie PO header | Boundary coverage |
+| --- | --- | --- |
+| de, nl, fi | [de.po](https://github.com/BuddiesOfBudgie/budgie-desktop/blob/20e03f79b8f8ee9e7215b55dd4a397f3b4b3101a/po/de.po) · [nl.po](https://github.com/BuddiesOfBudgie/budgie-desktop/blob/20e03f79b8f8ee9e7215b55dd4a397f3b4b3101a/po/nl.po) · [fi.po](https://github.com/BuddiesOfBudgie/budgie-desktop/blob/20e03f79b8f8ee9e7215b55dd4a397f3b4b3101a/po/fi.po) | 44 counts, two slots |
+| es, it, pt | [es.po](https://github.com/BuddiesOfBudgie/budgie-desktop/blob/20e03f79b8f8ee9e7215b55dd4a397f3b4b3101a/po/es.po) · [it.po](https://github.com/BuddiesOfBudgie/budgie-desktop/blob/20e03f79b8f8ee9e7215b55dd4a397f3b4b3101a/po/it.po) · [pt.po](https://github.com/BuddiesOfBudgie/budgie-desktop/blob/20e03f79b8f8ee9e7215b55dd4a397f3b4b3101a/po/pt.po) | 47 counts, three slots including nonzero multiples of a million. Portuguese groups zero with one. |
+| br | [br.po](https://github.com/BuddiesOfBudgie/budgie-desktop/blob/20e03f79b8f8ee9e7215b55dd4a397f3b4b3101a/po/br.po) | 69 counts across five slots, including the 70s and 90s exclusions. At 999,999 / 1,000,000 / 1,000,001 the selected indices are 4 / 3 / 0. |
+
+The numerical assertions check the index even when two slots have the same translation. The fixture unit vocabulary was checked against the long duration-day patterns. [Unicode CLDR 46.1 unit data](https://github.com/unicode-org/cldr-json/tree/46.1.0/cldr-json/cldr-units-full/main)
+
 The headers identify the gettext conventions exercised here. Catalogs for a given language can use different formulas. Only the rules were taken from those sources. The fixture translations are original.
 
 Regenerate from the repository root with `python scripts/build_fixtures.py` or pass `--msgfmt PATH`. The committed `mo/<locale>_{le,be,nohash}.mo` were compiled directly by **GNU gettext-tools 1.0**. LE and BE include GNU hash tables. The nohash variant is little-endian.
@@ -45,8 +55,8 @@ Run `python scripts/build_fixtures.py --synthetic-only` to reproduce the binary 
 | --- | --- |
 | Byte order | The catalog tests and golden plan query the same GNU PO in LE, BE and hashless layouts. |
 | Query type | `queries_test.mbt` checks four APIs, the same message in different contexts, and misses in both directions. |
-| Plural language | `../plural/samples_test.mbt` checks 902 GNUTranslations indices across twenty-six PO rule headers. Parser and evaluator tests cover one-form rules, precedence, associativity and short-circuiting. |
+| Plural language | `../plural/samples_test.mbt` checks 1,332 GNUTranslations indices across thirty-five PO rule headers. Parser and evaluator tests cover one-form rules, precedence, associativity and short-circuiting. |
 | Missing and empty | GNU omits the empty PO entry. The synthetic fixtures retain an empty value and an empty middle slot. Tests check strict hits, source fallbacks and the raw header. |
-| Encoding | Twenty-one locales and the reader tests exercise Unicode, ASCII-only inputs, unsupported charsets and malformed UTF-8. `boundary_test.mbt` checks a catalog over 16 MiB with 4,096 messages, 1,024 emoji per plural slot and a folded CRLF header. |
+| Encoding | Twenty-nine languages and the reader tests exercise Unicode, ASCII-only inputs, unsupported charsets and malformed UTF-8. `boundary_test.mbt` checks a catalog over 16 MiB with 4,096 messages, 1,024 emoji per plural slot and a folded CRLF header. |
 | Invalid input and numeric boundaries | The malformed suite checks concrete error variants. The large catalog is queried at UInt64 maximum. The adapter suite checks both Int32 extremes and negative template fallback. |
 | Targets | Run `moon test --target` with each of `native`, `wasm`, `wasm-gc`. The golden test checks every query value. The target comparison also compares the complete native and wasm-gc output files. |

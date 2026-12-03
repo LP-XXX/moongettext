@@ -1,0 +1,18 @@
+# Original MoonGettext messages. SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: MoonGettext 0.1\n"
+"Language: fi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} päivä"
+msgstr[1] "{n} päivää"
+
+msgctxt "inventory"
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "📅 {n} päivä"
+msgstr[1] "📅 {n} päivää"

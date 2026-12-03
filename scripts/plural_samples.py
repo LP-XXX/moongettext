@@ -13,10 +13,15 @@ BOUNDARIES = [0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 19, 20, 21, 22, 99, 100, 101,
 # Keys identify PO files; variants retain their real Language header.
 CAT_FIXTURES = ("ru_variant", "uk", "pl_variant", "ga", "cy", "mt", "is", "mk")
 BOOK_FIXTURES = ("ar_book", "lt_book", "lv", "ro", "cs_book", "sk", "sl_book", "hr")
+DAY_FIXTURES = ("cy_day", "tr_day", "br_day", "de_day", "es_day", "it_day", "pt_day", "nl_day", "fi_day")
 CAT_COUNTS = sorted(set(BOUNDARIES).union(range(26), range(109, 116)))
+MILLION_COUNTS = sorted(set(CAT_COUNTS).union((999_999, 1_000_000, 1_000_001)))
 SAMPLES = {
     **dict.fromkeys(CAT_FIXTURES, CAT_COUNTS),
     **dict.fromkeys(BOOK_FIXTURES, CAT_COUNTS),
+    **dict.fromkeys(DAY_FIXTURES, CAT_COUNTS),
+    "br_day": sorted(set(MILLION_COUNTS).union(range(69, 81), range(89, 100))),
+    **dict.fromkeys(("es_day", "it_day", "pt_day"), MILLION_COUNTS),
     **dict.fromkeys(("ar", "cs", "ja", "ko", "lt", "sl"), BOUNDARIES),
     "en": [0, 1, 2, 5, 100],
     "fr": [0, 1, 2, 10],
