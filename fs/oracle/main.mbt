@@ -94,11 +94,22 @@ fn evaluate(fixtures : String, plan : Array[Case]) -> Array[Case] raise {
 }
 
 ///|
+// Node supplies both the executable and the script name in process.argv.
+#cfg(target="js")
+const ArgvPrefix : Int32 = 2
+
+///|
+#cfg(not(target="js"))
+const ArgvPrefix : Int32 = 1
+
+///|
 fn main {
   let args = @env.args()
-  guard args is [_, fixtures, output] else {
+  guard args.length() == ArgvPrefix + 2 else {
     abort("expected fixture directory and output file")
   }
+  let fixtures = args[ArgvPrefix]
+  let output = args[ArgvPrefix + 1]
   let results = try! evaluate(fixtures, cases(fixtures))
   guard !results.is_empty() else { abort("empty oracle query plan") }
   let bytes = @utf8.encode(@json.to_json(results).stringify() + "\n")

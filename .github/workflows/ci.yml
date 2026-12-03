@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [native, wasm, wasm-gc]
+        target: [native, wasm, wasm-gc, js]
     steps:
       - uses: actions/checkout@v4
       - name: Install MoonBit
@@ -21,6 +21,12 @@ jobs:
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - run: moon version --all
       - run: moon update
+      - uses: actions/setup-node@v4
+        if: matrix.target == 'js'
+        with:
+          node-version: "24"
+      - run: moon build --target js
+        if: matrix.target == 'js'
       - run: moon test --target ${{ matrix.target }}
       - uses: actions/setup-python@v5
         with:
@@ -28,6 +34,7 @@ jobs:
       - name: Compare core queries with GNUTranslations
         run: python scripts/oracle_diff.py --check --target ${{ matrix.target }}
       - name: Check seeded catalogs and fixture mutations
+        if: matrix.target != 'js'
         run: |
           python scripts/fuzz_catalogs.py --target ${{ matrix.target }}
           python scripts/mutate_fixtures.py --target ${{ matrix.target }}

@@ -6,6 +6,8 @@
 
 moonmo is an independent implementation of the GNU gettext runtime in pure MoonBit. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate packages handle file loading and connect catalogs to moonpug.
 
+The JS backend supports the root, `mo`, `plural`, `fs` and `adapters/moonpug` public packages on Node.js 24. [JS verification and scope](docs/polish6-js.md)
+
 ## Judging verification entry
 
 Submission CODE_SHA is [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae). Tested with Moon/moonrun 0.1.20261126 (ccd306a) and moonc v1.0.0-rc1+3c0520448. Start in an empty directory. The five commands took 3.3671 s here, including the public clone and cold scoreboard build, with the registry package cache populated.

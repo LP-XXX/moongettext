@@ -6,6 +6,8 @@
 
 moonmo 是用纯 MoonBit 独立实现的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
 
+Node.js 24 下的 JS 后端正式支持五个公共包：根包、`mo`、`plural`、`fs` 和 `adapters/moonpug`。 [JS 实测与范围](docs/polish6-js.md)
+
 ## 评审验收入口
 
 固定参赛 CODE_SHA 为 [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)。实测 Moon/moonrun 0.1.20261126（ccd306a）、moonc v1.0.0-rc1+3c0520448。从空目录逐行运行，以下五条命令在本机耗时 3.3671 秒，含公开克隆与计分牌冷编译，本机已有注册表包缓存。

@@ -122,7 +122,7 @@ def differences(expected, actual, label):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="read-only golden and runtime check")
-    parser.add_argument("--target", choices=TARGETS, action="append",
+    parser.add_argument("--target", choices=(*TARGETS, "js"), action="append",
                         help="repeatable; defaults to native and wasm-gc")
     args = parser.parse_args()
     rows = reference()
