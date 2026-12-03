@@ -55,6 +55,22 @@ fn menu_label(bytes : Bytes) -> String raise @moongettext.GettextError {
 | `mo.parse_mo` / `plural.parse_expr` / `PluralRule::parse` | 单独检查 MO 布局、解析表达式或解析整条复数声明 |
 | `make_translator` / `make_switchable_translator` | 将固定目录或可切换的目录引用接到 moonpug 的 `translate` 回调 |
 
+### 三语待办清单
+
+在仓库根目录运行一条命令，同一份清单会依次显示英语、中文和法语。应用从三个内嵌的 GNU MO 读取标题和剩余任务数，任务名称按输入原样显示。
+
+```sh
+moon run --target wasm-gc examples/todo
+```
+
+也可以选择语言并传入自己的清单。语言参数支持 `en`、`zh`、`fr`，`--done` 后面的任务均标为已完成。只传语言会显示空清单。以下命令输出一项待办和一项已完成，最后一行是 `1 tâche restante`。
+
+```sh
+moon run --target native examples/todo -- fr "Relire le texte" --done "Créer le fichier"
+```
+
+三种目标都支持相同参数，`--target` 可选 `native`、`wasm` 或 `wasm-gc`。修改示例译文后，可在仓库根目录用 GNU msgfmt 重新生成相应目录，例如 `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`。[应用源码](examples/todo/main.mbt)
+
 ### 可运行示例
 
 从仓库根目录执行以下命令。查词工具将译文写到标准输出，查无此键时返回源文。参数有误时退出码为 2，文件读取或目录加载失败时为 1。

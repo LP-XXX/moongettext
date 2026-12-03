@@ -1,0 +1,27 @@
+import {
+  "moongettext",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
+
+rule(
+  name: "embed-en",
+  command: ":embed --binary --name en -i $input -o $output",
+)
+
+dev_build(rule: "embed-en", input: "locale/en.mo", output: "en_generated.mbt")
+
+rule(
+  name: "embed-zh",
+  command: ":embed --binary --name zh -i $input -o $output",
+)
+
+dev_build(rule: "embed-zh", input: "locale/zh.mo", output: "zh_generated.mbt")
+
+rule(
+  name: "embed-fr",
+  command: ":embed --binary --name fr -i $input -o $output",
+)
+
+dev_build(rule: "embed-fr", input: "locale/fr.mo", output: "fr_generated.mbt")

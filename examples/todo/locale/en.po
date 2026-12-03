@@ -1,0 +1,15 @@
+# Original checklist messages. SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: MoonGettext 0.1\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Checklist"
+msgstr "Checklist"
+
+msgid "{n} task left"
+msgid_plural "{n} tasks left"
+msgstr[0] "{n} task left"
+msgstr[1] "{n} tasks left"
