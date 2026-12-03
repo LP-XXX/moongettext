@@ -30,14 +30,14 @@ SHA-256 09dc8a1b4ba642fd83837d2ea847502c9f0fe91361b4fcbcd7400c97d70110e0
 From the checkout, run both scripts with Python 3 and Moon on PATH. The defaults run native, wasm-gc and wasm. Both commands used seed 20261203 on Windows x64 with Python 3.13.5.
 
 ```sh
-python scripts/fuzz_catalogs.py --seed 20261203 --catalogs 1000
-python scripts/mutate_fixtures.py --per-fixture 512
+python scripts/fuzz_catalogs.py --seed 20261203 --catalogs 2000
+python scripts/mutate_fixtures.py --per-fixture 1024
 ```
 
 | Corpus per target | Samples | Result on each of the three targets |
 | --- | ---: | --- |
-| Random revision-0 catalogs | 1,000 | 36,999 queries matched Python GNUTranslations |
-| Random byte mutations, 8 per random catalog | 8,000 | 1,556 accepted and 6,444 typed rejections |
-| Distinct mutations per fixture, 89 × 512 | 45,568 | 2,911 accepted and 42,657 typed rejections |
+| Random revision-0 catalogs | 2,000 | 74,152 queries matched Python GNUTranslations |
+| Random byte mutations, 16 per random catalog | 32,000 | 6,376 accepted and 25,624 typed rejections |
+| Distinct mutations per fixture, 113 × 1,024 | 115,712 | 8,399 accepted and 107,313 typed rejections |
 
-The valid random catalogs exercise both byte orders, metadata folding, Unicode, contexts, empty slots and missing keys. A separate seeded stream supplies the four extra edits per catalog so the original 300 catalog inputs remain in the corpus. Mutation workers check accepted catalogs against their validated raw entries and compare every frame’s acceptance or concrete rejection diagnostic across targets. Both mutation batches finished with zero panics and identical outcome streams. Python supplies the reference for the valid random catalogs.
+The valid random catalogs exercise both byte orders, metadata folding, Unicode, contexts, empty slots and missing keys. Separate seeded streams supply the second four and final eight edits per catalog. The first 1,000 catalogs and their eight prior random edits remain in the corpus. Mutation workers check accepted catalogs against their validated raw entries and compare every frame’s acceptance or concrete rejection diagnostic across targets. Both mutation batches finished with zero panics and identical outcome streams. Python supplies the reference for the valid random catalogs.
