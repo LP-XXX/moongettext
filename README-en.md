@@ -17,7 +17,7 @@ moon test --target wasm-gc
 moon run --target wasm-gc examples/todo
 ```
 
-Each target should report `Total tests: 93, passed: 93, failed: 0.` The checklist shows `2 tasks left`, `剩余 2 项任务` and `2 tâches restantes`. You need Git, MoonBit and a C toolchain for Native. When resolving workspace dependencies for the first time, Moon needs registry access or a populated package cache.
+Each target should report `Total tests: 95, passed: 95, failed: 0.` The checklist shows `2 tasks left`, `剩余 2 项任务` and `2 tâches restantes`. You need Git, MoonBit and a C toolchain for Native. When resolving workspace dependencies for the first time, Moon needs registry access or a populated package cache.
 
 ### Six-step verification script
 
@@ -88,6 +88,14 @@ moon run --target native examples/todo -- fr "Relire le texte" --done "Créer le
 
 The same arguments work on `native`, `wasm` and `wasm-gc`. After editing a translation, regenerate its MO from the repository root, for example with `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`. [Checklist source](examples/todo/main.mbt)
 
+### Trilingual football scoreboard
+
+Display a 2–1 match in English, French and Czech, including goal counts and the result. Append `-- cs home away away` to score your own match. Each team name records one goal for that team. A language argument alone starts at 0–0. [Scoreboard source](examples/scoreboard/main.mbt)
+
+```sh
+moon run --target wasm-gc examples/scoreboard
+```
+
 ### Lookup and Wasm examples
 
 The lookup tool writes the translation or source fallback to standard output. Its exit code is 2 for invalid arguments and 1 for file or catalog errors.
@@ -126,7 +134,7 @@ flowchart LR
 | Missing and empty | Keys omitted by GNU msgfmt, explicit empty values and plural slots, metadata and source fallback |
 | Encoding | Multilingual UTF-8, undeclared ASCII and invalid UTF-8. A catalog over 16 MiB contains 4,096 messages with 1,024 lantern emoji per plural slot |
 | Errors and boundaries | Typed header, offset, terminator, ordering, charset, rule and slot errors. Folded metadata, UInt64 maximum and signed adapter count limits |
-| Target parity | native, wasm and wasm-gc pass 93/93 tests each. Native and wasm-gc produce identical 1,171,925-byte JSON files |
+| Target parity | native, wasm and wasm-gc pass 95/95 tests each. Native and wasm-gc produce identical 1,171,925-byte JSON files |
 
 The live differential suite covers 113 fixtures and 12,108 rows per target. Python supplies 12,074 expected results and the SPEC defines 34 strict policy results. All three targets had zero differences. MoonBit tests also check all 12,108 committed rows. [Fixture matrix](fixtures/README.md) · [Differential report](docs/oracle-diff.md)
 

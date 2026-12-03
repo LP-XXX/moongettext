@@ -18,6 +18,14 @@
 - Reproduced the earlier `moon fmt --check` failure on an isolated copy of `f43b300` using Moon 0.1.20261126. The formatter showed real differences, including a missing final newline in `moon.mod` and line wrapping in the generated plural tests. Moon also printed `failed to execute` for Git's no-index diff when the text differed. The round-1 fix in `f06ffa3` passed with a fresh build directory. The round-2 clean clone also passed, including on Windows with Git's LF/CRLF warnings.
 - Verified 85/85 tests on each of native, wasm and wasm-gc from a local clean clone. The default and all three explicit targets passed `moon check --deny-warn`.
 
+### Polish round 3
+
+- Added eight book catalogs for Arabic, Lithuanian, Latvian, Romanian, Czech, Slovak, Slovenian and Croatian. Four are new languages. The 24 GNU MO files add 4,560 Python comparison rows per target. The full suite covers 21 languages and 12,108 rows including 34 SPEC policy rows. [Differential report](docs/oracle-diff.md)
+- Compared 2,000 seeded catalogs against 74,152 Python answers per target. Each backend processed 32,000 random byte mutations and 115,712 systematic mutations with identical per-input outcomes and zero panics.
+- Published a full English README and matching performance summaries. Added a five-step tutorial covering compilation, loading, plural selection, switching catalogs and missing-key fallback. All six Bash blocks, including the optional GNU msgfmt command, produced the documented output in a clean local clone. [English README](README-en.md) · [Tutorial](docs/tutorial.md)
+- Added a runnable English, French and Czech football scoreboard with embedded catalogs, goal events and translated match outcomes. Two tests cover scoring, invalid inputs and localized results. [Example](examples/scoreboard/main.mbt)
+- Verified 95/95 tests on native, wasm and wasm-gc, the default and three explicit warning-denying checks, and the repository formatting check.
+
 ## v0.1.0
 
 | Commits | Delivered |

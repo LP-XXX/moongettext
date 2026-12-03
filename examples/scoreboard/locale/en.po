@@ -1,0 +1,30 @@
+# Original scoreboard messages. SPDX-License-Identifier: Apache-2.0
+msgid ""
+msgstr ""
+"Project-Id-Version: MoonGettext 0.1\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Scoreboard"
+msgstr "Scoreboard"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Away"
+msgstr "Away"
+
+msgid "Draw"
+msgstr "Draw"
+
+msgid "Home wins"
+msgstr "Home wins"
+
+msgid "Away wins"
+msgstr "Away wins"
+
+msgid "{n} goal"
+msgid_plural "{n} goals"
+msgstr[0] "{n} goal"
+msgstr[1] "{n} goals"

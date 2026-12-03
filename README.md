@@ -17,7 +17,7 @@ moon test --target wasm-gc
 moon run --target wasm-gc examples/todo
 ```
 
-每个目标应显示 `Total tests: 93, passed: 93, failed: 0.`。示例依次显示英、中、法三份清单，剩余数量分别显示为 `2 tasks left`、`剩余 2 项任务`、`2 tâches restantes`。验收需要 Git、MoonBit 及 Native C 工具链，首次解析工作区依赖需可用注册表或现有包缓存。
+每个目标应显示 `Total tests: 95, passed: 95, failed: 0.`。示例依次显示英、中、法三份清单，剩余数量分别显示为 `2 tasks left`、`剩余 2 项任务`、`2 tâches restantes`。验收需要 Git、MoonBit 及 Native C 工具链，首次解析工作区依赖需可用注册表或现有包缓存。
 
 ### 六步验收脚本
 
@@ -88,6 +88,14 @@ moon run --target native examples/todo -- fr "Relire le texte" --done "Créer le
 
 三种目标都支持相同参数，`--target` 可选 `native`、`wasm` 或 `wasm-gc`。修改示例译文后，可在仓库根目录用 GNU msgfmt 重新生成相应目录，例如 `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`。[应用源码](examples/todo/main.mbt)
 
+### 三语足球计分牌
+
+运行下面的命令，同一场 2 比 1 的比赛会依次显示英语、法语、捷克语的比分与胜负。要自行计分，在命令后加上 `-- cs home away away`，每个队名代表该队的一粒进球。只传语言时从 0 比 0 开始。[应用源码](examples/scoreboard/main.mbt)
+
+```sh
+moon run --target wasm-gc examples/scoreboard
+```
+
 ### 可运行示例
 
 从仓库根目录执行以下命令。查词工具将译文写到标准输出，查无此键时返回源文。参数有误时退出码为 2，文件读取或目录加载失败时为 1。
@@ -126,7 +134,7 @@ flowchart LR
 | 缺失与空译文 | GNU 编译时省略的键、显式空值、空复数槽、元数据键及源文回退 |
 | 编码 | UTF-8 多语种、未声明编码时的 ASCII 边界、非法 UTF-8；超过 16 MiB 的目录含 4,096 条消息，每条的复数槽有 1,024 个灯笼 Emoji |
 | 异常与边界 | 损坏头、偏移、终止符、排序、字符集、规则和槽位的精确错误；折行元数据、UInt64 上界与有符号适配计数边界 |
-| 多目标一致 | native、wasm、wasm-gc 各通过 93/93 项；Native 与 wasm-gc 的完整 JSON 均为 1,171,925 字节，逐字节相同 |
+| 多目标一致 | native、wasm、wasm-gc 各通过 95/95 项；Native 与 wasm-gc 的完整 JSON 均为 1,171,925 字节，逐字节相同 |
 
 实时差分覆盖 113 个夹具，每个目标检查 12,108 行，其中 12,074 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 12,108 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
 
