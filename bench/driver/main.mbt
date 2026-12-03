@@ -83,6 +83,20 @@ fn run(args : Array[String]) -> Unit raise {
       }
       @files.write_bytes_to_file(output, @utf8.encode(@json.to_json(all).stringify() + "\n"))
     }
+    [_, "time", lib, scenario, mo, plan_path, count] => {
+      let ops : Int = @json.from_json(@json.parse(count))
+      guard ops > 0 else { fail("batch length must be positive") }
+      let bytes = @files.read_file_to_bytes(mo)
+      let plan = read_plan(plan_path)
+      match scenario {
+        "load_simple" | "load_complex" => time_load(lib, bytes, plan.plain[0], ops)
+        "page_render" => page_time(lib, bytes, ops)
+        _ => time_query(lib, scenario, bytes, plan, ops)
+      }
+    }
+    [_, "page", lib, mo, .. rest] => {
+      page_verify(lib, @files.read_file_to_bytes(mo), rest.to_array())
+    }
     [_, "first", lib, form, mo, plan_path, kind] => {
       let plan = read_plan(plan_path)
       let bytes = @files.read_file_to_bytes(mo)
