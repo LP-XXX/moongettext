@@ -3,4 +3,5 @@ members = [
   "./fs",
   "./adapters/moonpug",
   "./examples/demo",
+  "./examples/lookup",
 ]

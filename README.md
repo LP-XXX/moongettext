@@ -55,6 +55,18 @@ fn menu_label(bytes : Bytes) -> String raise @moongettext.GettextError {
 | `mo.parse_mo` / `plural.parse_expr` / `PluralRule::parse` | 单独检查 MO 布局、解析表达式或解析整条复数声明 |
 | `make_translator` / `make_switchable_translator` | 将固定目录或可切换的目录引用接到 moonpug 的 `translate` 回调 |
 
+### 可运行示例
+
+从仓库根目录执行以下命令。查词工具将译文写到标准输出，查无此键时返回源文。参数有误时退出码为 2，文件读取或目录加载失败时为 1。
+
+```sh
+moon run --target native examples/lookup -- fixtures/mo/fr_le.mo Open --context menu
+moon run --target wasm examples/wasm
+moon run --target wasm-gc examples/wasm
+```
+
+第一条输出 `Ouvrir la carte`。后两条在构建时嵌入大端阿拉伯语目录，分别显示数量 0、1、2、3、11、100 对应的六个槽位与译文。
+
 ## 架构
 
 箭头表示调用方向。文件适配器和模板适配器都调用根包。根包用 `mo` 校验并读取目录，用 `plural` 构建和求值复数规则。两个底层包彼此独立。
@@ -75,15 +87,17 @@ flowchart LR
 
 | SPEC §6.1 | 已验证的行为 |
 | --- | --- |
-| 字节序 | 五种语言的 LE、BE、无哈希文件按相同预期查询 |
+| 字节序 | 11 种语言的 LE、BE、无哈希文件按相同预期查询 |
 | 查询类型 | 四类 API、上下文隔离、单数键命中复数条目 |
-| 复数规则 | en/fr/ru/pl 的指定采样点、单形式规则、运算优先级、三元右结合与短路 |
+| 复数规则 | en/fr/ru/pl 的指定采样点，以及 ar/cs/ja/ko/lt/sl 各 27 个采样点、运算优先级、三元右结合与短路 |
 | 缺失与空译文 | GNU 编译时省略的键、显式空值、空复数槽、元数据键及源文回退 |
 | 编码 | UTF-8 多语种、未声明编码时的 ASCII 边界、非法 UTF-8；超过 16 MiB 的目录含 4,096 条消息，每条的复数槽有 1,024 个灯笼 Emoji |
 | 异常与边界 | 损坏头、偏移、终止符、排序、字符集、规则和槽位的精确错误；折行元数据、UInt64 上界与有符号适配计数边界 |
-| 多目标一致 | native、wasm、wasm-gc 各通过 70/70 项；Native 与 wasm-gc 的完整 JSON 均为 82,609 字节，逐字节相同 |
+| 多目标一致 | native、wasm、wasm-gc 各通过 76/76 项；Native 与 wasm-gc 的完整 JSON 均为 294,223 字节，逐字节相同 |
 
-实时差分覆盖 47 个夹具，每个目标检查 792 行，其中 758 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。Native、wasm-gc 各为 0 差异。全部 792 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
+实时差分覆盖 65 个夹具，每个目标检查 2,988 行，其中 2,954 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 2,988 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
+
+固定种子 `20261203` 生成 300 个随机目录，三个目标各与 Python 对照 10,471 条查询。另有 1,200 个随机变异体和 16,640 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。10 万消息目录的构建、查询与内存实测见[性能记录](docs/perf.md)。
 
 ## GNU 与 Python 语义
 

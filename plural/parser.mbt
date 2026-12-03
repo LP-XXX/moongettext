@@ -113,6 +113,8 @@ fn Parser::expression(
 }
 
 ///|
+/// Parse an expression with GNU precedence. Invalid tokens, overflowing literals and excessive nesting raise PluralError.
+/// Example: `@plural.parse_expr("n%10")`.
 pub fn parse_expr(input : String) -> PluralExpr raise PluralError {
   let lexer = Lexer::new(input)
   let parser = Parser::{ lexer, token: lexer.next(), }

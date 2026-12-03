@@ -2,6 +2,8 @@
 const MAX_EVAL_STEPS : Int32 = 4096
 
 ///|
+/// Evaluate with UInt64 arithmetic and short-circuiting. Division or remainder by zero and evaluation limits raise PluralError.
+/// Example: `expr.eval(21)`.
 pub fn PluralExpr::eval(
   self : PluralExpr,
   n : UInt64,
@@ -52,6 +54,8 @@ pub fn PluralExpr::eval(
 }
 
 ///|
+/// Evaluate a count and check the resulting index against nplurals. Propagates evaluation errors and raises InvalidPluralIndex for an out-of-range result.
+/// Example: `rule.eval_index(21)`.
 pub fn PluralRule::eval_index(
   self : PluralRule,
   n : UInt64,

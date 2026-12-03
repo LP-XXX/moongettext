@@ -1,4 +1,6 @@
 ///|
+/// Decoded metadata with lowercase field names, an optional charset and the original header text.
+/// Example: `file.metadata.headers.get("content-type")`.
 #derive(Eq, @debug.Debug)
 pub struct MoMetadata {
   raw_header : String?
@@ -108,6 +110,8 @@ fn read_metadata(header : BytesView?) -> MoMetadata raise MoError {
 }
 
 ///|
+/// Write the diagnostic representation of MoMetadata to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for MoMetadata with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }

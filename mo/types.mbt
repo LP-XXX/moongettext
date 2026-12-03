@@ -1,4 +1,6 @@
 ///|
+/// Byte order inferred from the four MO magic bytes.
+/// Example: `file.header.endianness`.
 #derive(Eq, @debug.Debug)
 pub enum Endianness {
   Little
@@ -6,6 +8,8 @@ pub enum Endianness {
 }
 
 ///|
+/// Validated revision, entry count and table coordinates in bytes from the file start.
+/// Example: `file.header.num_strings`.
 #derive(Eq, @debug.Debug)
 pub struct MoHeader {
   endianness : Endianness
@@ -19,6 +23,8 @@ pub struct MoHeader {
 }
 
 ///|
+/// Binary layout, key ordering or encoding failure. Indexed variants identify the offending row.
+/// Example: `@mo.parse_mo(bytes) catch { _ => return }`.
 #derive(Eq, @debug.Debug)
 pub suberror MoError {
   TruncatedHeader(actual_len~ : Int32)
@@ -50,16 +56,22 @@ pub suberror MoError {
 }
 
 ///|
+/// Write the diagnostic representation of Endianness to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for Endianness with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
 ///|
+/// Write the diagnostic representation of MoHeader to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for MoHeader with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
 ///|
+/// Write the diagnostic representation of MoError to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for MoError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }

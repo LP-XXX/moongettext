@@ -40,6 +40,6 @@
 
 “Native 和 wasm-gc 各自读取同一批 MO，按固定顺序执行同一份查询清单，写 UTF-8 JSON。脚本直接比较两个文件的字节。接下来三个目标各跑 70 项测试，其中一项重新计算全部黄金行，逐条核对结果值。”
 
-“实时 Oracle 又多走一步。输入由 GNU msgfmt 和指定的合成夹具提供，Python GNUTranslations 独立产生普通语义期望。每个目标的 792 行中，758 行按 Python 判定，34 行按 SPEC 判定更严格的加载或查询行为。举例说，乱序表会破坏二分查找的前提，MoonGettext 必须拒绝它。这 34 行的 Python 实际表现也记在黄金文件里。现场没有 Python 时，仍可展示入库断言和字节比较。”
+“实时 Oracle 又多走一步。输入由 GNU msgfmt 和指定的合成夹具提供，Python GNUTranslations 独立产生普通语义期望。每个目标的 2,988 行中，2,954 行按 Python 判定，34 行按 SPEC 判定更严格的加载或查询行为。举例说，乱序表会破坏二分查找的前提，MoonGettext 必须拒绝它。这 34 行的 Python 实际表现也记在黄金文件里。现场没有 Python 时，仍可展示入库断言和字节比较。”
 
 若评委追问 GNU 和 Python 的差异，可举非标准公式让 `plural(1) != 0` 的例子。普通 `gettext` 查一个复数键时，本项目优先选 Python 的 `plural(1)`，索引无效或槽缺失时再尝试槽 0。GNU libintl 的普通查询直接取第一槽。[黄金数据及方法](oracle-diff.md) · [严格错误测试](../fixtures/query_errors_test.mbt)

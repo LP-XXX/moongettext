@@ -11,6 +11,8 @@ priv struct Message {
 }
 
 ///|
+/// Catalog header snapshot with optional declared fields and an effective plural count.
+/// Example: `cat.metadata().nplurals`.
 #derive(Eq, @debug.Debug)
 pub struct CatalogMetadata {
   language : String?
@@ -22,12 +24,15 @@ pub struct CatalogMetadata {
 }
 
 ///|
+/// Write the diagnostic representation of CatalogMetadata to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for CatalogMetadata with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
 ///|
-/// A read-only catalog indexed by the UTF-8 representation of each lookup key.
+/// Immutable directory of validated UTF-8 messages, searched by MO key order.
+/// Example: `Catalog::empty().len()`.
 pub struct Catalog {
   priv messages : Array[Message]
   priv rule : @plural.PluralRule
@@ -35,6 +40,8 @@ pub struct Catalog {
 }
 
 ///|
+/// Create a zero-entry catalog with the default two-form rule. Queries fall back to source text.
+/// Example: `Catalog::empty().gettext("Open")`.
 pub fn Catalog::empty() -> Catalog {
   let rule = @plural.PluralRule::default_germanic()
   {
@@ -52,21 +59,29 @@ pub fn Catalog::empty() -> Catalog {
 }
 
 ///|
+/// Count original-table entries, including the metadata row when stored.
+/// Example: `cat.len()`.
 pub fn Catalog::len(self : Catalog) -> Int32 {
   self.messages.length()
 }
 
 ///|
+/// Return the compiled rule, including the default when the header omitted Plural-Forms.
+/// Example: `cat.plural_rule().eval_index(2)`.
 pub fn Catalog::plural_rule(self : Catalog) -> @plural.PluralRule {
   self.rule
 }
 
 ///|
+/// Return decoded metadata with a fresh header map that the caller may edit.
+/// Example: `cat.metadata().headers.get("language")`.
 pub fn Catalog::metadata(self : Catalog) -> CatalogMetadata {
   { ..self.info, headers: self.info.headers.copy(), }
 }
 
 ///|
+/// Validate revision, layout, ordering, encoding and plural syntax at load time. Raises Mo or Plural on invalid input.
+/// Example: `Catalog::from_bytes(bytes)`.
 pub fn Catalog::from_bytes(bytes : Bytes) -> Catalog raise GettextError {
   let file = @mo.parse_mo(bytes) catch { e => raise Mo(e) }
   let meta = file.metadata
@@ -126,7 +141,8 @@ fn Catalog::find(self : Catalog, msgid : String) -> Translation? {
 }
 
 ///|
-/// For a plural entry SPEC 2.3 selects plural(1), falling back to slot zero.
+/// Return None for a miss and Some("") for an empty hit. Ordinary plural hits select plural(1), with slot zero as fallback.
+/// Example: `cat.try_gettext("Ready")`.
 pub fn Catalog::try_gettext(self : Catalog, msgid : String) -> String? {
   match self.find(msgid) {
     None => None
@@ -136,6 +152,8 @@ pub fn Catalog::try_gettext(self : Catalog, msgid : String) -> String? {
 }
 
 ///|
+/// Return a translation, including an explicit empty string, or the original ID on a miss.
+/// Example: `cat.gettext("Ready")`.
 pub fn Catalog::gettext(self : Catalog, msgid : String) -> String {
   self.try_gettext(msgid).unwrap_or(msgid)
 }
@@ -146,6 +164,8 @@ fn context_key(ctx : String, msgid : String) -> String {
 }
 
 ///|
+/// Look up the exact context and ID. Returns None on a miss and preserves empty hits.
+/// Example: `cat.try_pgettext("menu", "Open")`.
 pub fn Catalog::try_pgettext(
   self : Catalog,
   msgctxt : String,
@@ -155,6 +175,8 @@ pub fn Catalog::try_pgettext(
 }
 
 ///|
+/// Return the contextual translation or the original ID on a miss.
+/// Example: `cat.pgettext("menu", "Open")`.
 pub fn Catalog::pgettext(
   self : Catalog,
   msgctxt : String,
@@ -184,6 +206,8 @@ fn Catalog::plural_lookup(
 }
 
 ///|
+/// Return the selected plural slot, or None for absent or singular entries. Raises Plural for rule errors and PluralFormOutOfRange for missing slots.
+/// Example: `cat.try_ngettext_checked("lamp", 2)`.
 pub fn Catalog::try_ngettext_checked(
   self : Catalog,
   msgid : String,
@@ -193,6 +217,8 @@ pub fn Catalog::try_ngettext_checked(
 }
 
 ///|
+/// Look up a plural in one context. Absent or singular entries yield None. Rule errors raise Plural and missing slots raise PluralFormOutOfRange.
+/// Example: `cat.try_npgettext_checked("inventory", "lamp", 2)`.
 pub fn Catalog::try_npgettext_checked(
   self : Catalog,
   msgctxt : String,
@@ -212,6 +238,8 @@ fn source_form(msgid : String, msgid_plural : String, n : UInt64) -> String {
 }
 
 ///|
+/// Select a translated slot. On a miss or plural error, return the singular source for n=1 and the plural source otherwise.
+/// Example: `cat.ngettext("lamp", "lamps", 2)`.
 pub fn Catalog::ngettext(
   self : Catalog,
   msgid : String,
@@ -223,6 +251,8 @@ pub fn Catalog::ngettext(
 }
 
 ///|
+/// Select a translated slot within a context. Misses and plural errors fall back to the supplied source forms using n=1.
+/// Example: `cat.npgettext("inventory", "lamp", "lamps", 2)`.
 pub fn Catalog::npgettext(
   self : Catalog,
   msgctxt : String,

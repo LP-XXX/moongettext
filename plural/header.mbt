@@ -1,9 +1,13 @@
 ///|
+/// Create the default two-form rule with index zero for n=1 and one otherwise.
+/// Example: `@plural.PluralRule::default_germanic()`.
 pub fn PluralRule::default_germanic() -> PluralRule {
   { nplurals: 2, expr: Binary(NotEq, VarN, Literal(1)), source: "(n != 1)", }
 }
 
 ///|
+/// Compile a Plural-Forms value. Raises PluralError for invalid assignments, counts outside 1..64 or expression errors.
+/// Example: `@plural.PluralRule::parse("nplurals=2; plural=n!=1;")`.
 pub fn PluralRule::parse(header_value : String) -> PluralRule raise PluralError {
   fn bad(reason : String) -> PluralError {
     MalformedPluralHeader(raw=header_value, reason~)

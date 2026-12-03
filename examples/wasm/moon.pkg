@@ -1,0 +1,16 @@
+import {
+  "moongettext",
+}
+
+pkgtype(kind: "executable")
+
+rule(
+  name: "embed-ar",
+  command: ":embed --binary --name arabic -i $input -o $output",
+)
+
+dev_build(
+  rule: "embed-ar",
+  input: "../../fixtures/mo/ar_be.mo",
+  output: "ar_generated.mbt",
+)

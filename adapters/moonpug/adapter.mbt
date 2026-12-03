@@ -21,6 +21,8 @@ fn translate(
 }
 
 ///|
+/// Capture a fixed catalog for moonpug. Missing keys, negative counts and checked-query errors yield None. Empty hits remain Some("").
+/// Example: `@adapter.make_translator(cat)`.
 pub fn make_translator(
   catalog : @moongettext.Catalog,
 ) -> (String, String?, Int32?) -> String? {
@@ -28,6 +30,8 @@ pub fn make_translator(
 }
 
 ///|
+/// Read active.val at every template lookup. Missing keys, negative counts and checked errors yield None.
+/// Example: `@adapter.make_switchable_translator(Ref(cat))`.
 pub fn make_switchable_translator(
   active : Ref[@moongettext.Catalog],
 ) -> (String, String?, Int32?) -> String? {

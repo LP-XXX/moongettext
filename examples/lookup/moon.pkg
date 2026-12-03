@@ -1,0 +1,6 @@
+import {
+  "moongettext/fs",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")

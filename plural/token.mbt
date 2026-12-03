@@ -1,4 +1,6 @@
 ///|
+/// Arithmetic, comparison or short-circuit logical operator in a parsed expression.
+/// Example: `@plural.parse_expr("n%10")`.
 #derive(Eq, @debug.Debug)
 pub enum BinaryOp {
   LogicalOr
@@ -17,6 +19,8 @@ pub enum BinaryOp {
 }
 
 ///|
+/// Write the diagnostic representation of BinaryOp to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for BinaryOp with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
@@ -36,6 +40,8 @@ priv enum Token {
 }
 
 ///|
+/// Syntax, count, resource-limit or arithmetic error from parsing or evaluating plural rules.
+/// Example: `rule.eval_index(2) catch { _ => 0 }`.
 #derive(Eq, @debug.Debug)
 pub suberror PluralError {
   MalformedPluralHeader(raw~ : String, reason~ : String)
@@ -51,6 +57,8 @@ pub suberror PluralError {
 }
 
 ///|
+/// Write the diagnostic representation of PluralError to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for PluralError with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }

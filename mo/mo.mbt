@@ -1,4 +1,6 @@
 ///|
+/// Owned, validated key and translation bytes. Plural originals and NUL-delimited translation slots retain their original encoding.
+/// Example: `entry.plural_orig_bytes`.
 #derive(Eq, @debug.Debug)
 pub struct RawEntry {
   key_bytes : Bytes
@@ -7,6 +9,8 @@ pub struct RawEntry {
 }
 
 ///|
+/// Validated revision-0 header, strictly sorted entries and extracted metadata.
+/// Example: `file.entries.length()`.
 #derive(Eq, @debug.Debug)
 pub struct MoFile {
   header : MoHeader
@@ -36,7 +40,8 @@ fn split_original(
 }
 
 ///|
-/// Read and validate a revision 0.0 catalog without consulting its hash table.
+/// Read revision 0.0 in either byte order. Invalid headers, ranges, terminators, keys or encodings raise MoError.
+/// Example: `@mo.parse_mo(bytes)`.
 pub fn parse_mo(bytes : Bytes) -> MoFile raise MoError {
   let header = read_header(bytes)
   let count = header.num_strings.reinterpret_as_int()
@@ -74,11 +79,15 @@ pub fn parse_mo(bytes : Bytes) -> MoFile raise MoError {
 }
 
 ///|
+/// Write the diagnostic representation of RawEntry to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for RawEntry with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
 
 ///|
+/// Write the diagnostic representation of MoFile to a logger.
+/// Example: `value.to_string()`.
 pub impl Show for MoFile with fn output(self, logger) {
   logger.write_string(@debug.to_string(self))
 }
