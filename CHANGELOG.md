@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Root module packaging
+
+- Scoped the root archive to the runtime, its unit tests and documentation. The adapters are separate modules. The source checkout retains the examples and validation corpus.
+- Updated the project metadata in the original catalogs. Query coverage remains 17,612 GNUTranslations comparisons and 34 SPEC policy checks per target.
+
 ### Polish round 6
 
 - Froze local CODE_SHA `0056b627e4c9828c79dff291a16f2212df0377cf`. All four target suites passed 107/107. The six interoperability cells and the seven external catalogs passed. [Verification record](docs/polish6-baseline.md)
@@ -28,7 +33,7 @@
 
 ### Polish round 2
 
-- Added 8 PO catalogs and 24 GNU MO files for 6 new languages plus Russian and Polish rule variants. The 8 catalogs add 4,560 rows per target. The full plan covers 89 fixtures, 7,514 Python oracle rows and 34 SPEC policy rows. [Rule sources](fixtures/README.md)
+- Added 8 PO catalogs and 24 GNU MO files for 6 new languages plus Russian and Polish rule variants. The 8 catalogs add 4,560 rows per target. The full plan covers 89 fixtures, 7,514 Python oracle rows and 34 SPEC policy rows. [Rule sources](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md)
 - Checked 1,000 seeded random catalogs against 36,999 Python answers per target. Each target also handled 8,000 random and 45,568 systematic mutations with identical per-frame acceptance or rejection diagnostics. [Differential results](docs/oracle-diff.md)
 - Added a runnable English, Chinese and French checklist with embedded catalogs, user-supplied tasks, completion marks and translated remaining counts. [Judging verification entry](README.md#评审验收入口)
 - Measured release wasm and wasm-gc on the existing 100,000-message benchmark in eight fresh processes each. [Wasm measurements](docs/perf.md#wasm-on-the-same-100000-message-workload)
@@ -40,16 +45,16 @@
 - Added eight book catalogs for Arabic, Lithuanian, Latvian, Romanian, Czech, Slovak, Slovenian and Croatian. Four are new languages. The 24 GNU MO files add 4,560 Python comparison rows per target. The full suite covers 21 languages and 12,108 rows including 34 SPEC policy rows. [Differential report](docs/oracle-diff.md)
 - Compared 2,000 seeded catalogs against 74,152 Python answers per target. Each backend processed 32,000 random byte mutations and 115,712 systematic mutations with identical per-input outcomes and zero panics.
 - Published a full English README and matching performance summaries. Added a five-step tutorial covering compilation, loading, plural selection, switching catalogs and missing-key fallback. All six Bash blocks, including the optional GNU msgfmt command, produced the documented output in a clean local clone. [English README](README-en.md) · [Tutorial](docs/tutorial.md)
-- Added a runnable English, French and Czech football scoreboard with embedded catalogs, goal events and translated match outcomes. Two tests cover scoring, invalid inputs and localized results. [Example](examples/scoreboard/main.mbt)
+- Added a runnable English, French and Czech football scoreboard with embedded catalogs, goal events and translated match outcomes. Two tests cover scoring, invalid inputs and localized results. [Example](https://github.com/LP-XXX/moonmo/blob/main/examples/scoreboard/main.mbt)
 - Verified 95/95 tests on native, wasm and wasm-gc, the default and three explicit warning-denying checks, and the repository formatting check.
 
 ### Polish round 4
 
-- Expanded from 21 to 29 languages with Turkish, Breton, German, Spanish, Italian, Portuguese, Dutch and Finnish. Kept the independent four-slot Welsh day catalog. The nine day POs add 27 GNU MO files and 5,538 Python rows per target. Breton selects slots 4, 3 and 0 around one million. [Rules and sources](fixtures/README.md)
+- Expanded from 21 to 29 languages with Turkish, Breton, German, Spanish, Italian, Portuguese, Dutch and Finnish. Kept the independent four-slot Welsh day catalog. The nine day POs add 27 GNU MO files and 5,538 Python rows per target. Breton selects slots 4, 3 and 0 around one million. [Rules and sources](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md)
 - Verified 17,612 GNUTranslations rows and 34 SPEC policy rows per target. Seed 20261203 yielded 111,772 Python comparisons over 3,000 additional random catalogs. Each backend handled 96,000 random byte mutations and 286,720 distinct per-fixture mutations with identical per-input results and zero panics. [Differential report](docs/oracle-diff.md)
 - Measured native, wasm and wasm-gc on the round-2 100,000-message workload in one interleaved eight-run session. Native median construction took 143.11 ms and singular-key lookup took 1,039.48 ns/query. [Cross-target medians](docs/perf.md)
 - Added a [contribution guide](CONTRIBUTING.md) and an [API reference](docs/api.md) covering the five public packages in SPEC v1.1.
-- Added a [trilingual duration converter](examples/duration/main.mbt) with embedded catalogs and independent plural lookup for both units. All three targets built and ran the demo, passed 105/105 tests and passed warning-denying checks. The default warning check and repository formatting check also passed.
+- Added a [trilingual duration converter](https://github.com/LP-XXX/moonmo/blob/main/examples/duration/main.mbt) with embedded catalogs and independent plural lookup for both units. All three targets built and ran the demo, passed 105/105 tests and passed warning-denying checks. The default warning check and repository formatting check also passed.
 - On Moon/moonrun 0.1.20261126 for Windows, a CLI usage error exits with code 2 on all three targets. The wasm-gc toolchain sends the application's `eprintln` usage line to stdout. This reproduced in both the converter and the existing scoreboard via `moon run`, and in the converter under direct `moonrun`. Native and plain wasm send it to stderr.
 
 ## v0.1.0

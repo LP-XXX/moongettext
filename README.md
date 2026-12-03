@@ -4,17 +4,17 @@
 
 [English](README-en.md)
 
-moonmo 是用纯 MoonBit 独立实现的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
+moonmo 是用纯 MoonBit 独立实现的 GNU gettext 运行时。它从编译好的 MO 字节查询普通、上下文和复数译文。项目用同一组查询与同类实现 `YanFangNie/moongettext` 0.1.1 和 Python GNUTranslations 做了对照。[互操作记录](https://github.com/LP-XXX/moonmo/blob/main/interop/README.md)
 
 Node.js 24 下的 JS 后端正式支持五个公共包：根包、`mo`、`plural`、`fs` 和 `adapters/moonpug`。 [JS 实测与范围](docs/polish6-js.md)
 
 ## 评审验收入口
 
-本轮参赛 CODE_SHA 为 `0056b627e4c9828c79dff291a16f2212df0377cf`。从空目录克隆含本轮提交的本地仓库。实测使用已安装的 Moon 工具链及注册表缓存，以下五条命令耗时 8.4193 秒。
+轮 6 参赛 CODE_SHA 为 `0056b627e4c9828c79dff291a16f2212df0377cf`。从含该提交的仓库根目录执行，确保同级目录 `moonmo-eval` 尚不存在。轮 6 在已安装工具链和注册表缓存的机器上测得五步耗时 8.4193 秒。
 
 ```text
-git clone "C:/Users/Administrator/moongettext" "moonmo-eval"
-cd "moonmo-eval"
+git clone "." "../moonmo-eval"
+cd "../moonmo-eval"
 git checkout 0056b62
 moon version --all
 moon run --target wasm-gc "examples/scoreboard"
@@ -56,12 +56,12 @@ moon fmt --check
 ### 2026 年 12 月赛季实质变更
 
 - 实现纯 MoonBit 的 MO revision 0.0 双字节序读取、独立复数求值和未收录、显式空值、命中译文三路语义。文件适配器与两种 moonpug 回调支持加载文件、固定目录和切换目录。 [b2014f1](https://github.com/LP-XXX/moonmo/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
-- 覆盖 29 门语言、36 份 PO、140 个夹具和三种 GNU 布局。每目标 17,612 条 Python 对照和 34 条 SPEC 策略检查均为零差异。 [83655e8](https://github.com/LP-XXX/moonmo/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
+- 覆盖 29 门语言、36 份 PO、108 个三种布局的 GNU MO 和 32 个合成夹具。每目标 17,612 条 Python 对照和 34 条 SPEC 策略检查均为零差异。 [83655e8](https://github.com/LP-XXX/moonmo/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
 - 种子 20261203 产生 3,000 个目录、111,772 次查询对照。96,000 个随机变异与 286,720 个逐夹具变异合计 382,720 个，三目标结果一致，零 panic。 [bfdd411](https://github.com/LP-XXX/moonmo/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
 - 优化普通查询热点，并用 100,000 条消息比较三目标。轮 4 的 native / wasm / wasm-gc 构建中位数为 143.11 / 133.86 / 89.23 ms，单数命中为 1,039.48 / 869.96 / 812.14 ns/次。 [710abfa](https://github.com/LP-XXX/moonmo/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moonmo/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
 - 交付三个三语应用、演示工具、中英 README、教程、API 参考及贡献指南。三目标测试各 105/105。 [4571719](https://github.com/LP-XXX/moonmo/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
 
-[Apache-2.0 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md) · [夹具来源](fixtures/README.md)
+[Apache-2.0 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md) · [夹具来源](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md)
 
 ### 六步验收脚本
 
@@ -98,7 +98,7 @@ bash scripts/verify_all.sh
 
 从两个词条开始，依次练习加载、复数、换语言与回退。[入门教程](docs/tutorial.md)
 
-只看演示可运行 `moon run --target wasm-gc examples/demo`。包在 Mooncakes 上架后，在调用方模块中运行 `moon add LP-XXX/moonmo` 即可添加依赖。使用本地源码时，将本仓库的根模块加入 Moon 工作区，在调用模块的 `moon.mod` 声明 `import { "LP-XXX/moonmo@0.1.0" }`。两种方式都需在调用包的 `moon.pkg` 声明 `import { "LP-XXX/moonmo" }`。以下函数接受调用方提供的法语 MO 字节：
+根模块发布包包含根包、`mo` 和 `plural`。`fs` 与 `adapters/moonpug` 各有独立的模块清单。夹具和示例可在源码仓库运行。只看演示可运行 `moon run --target wasm-gc examples/demo`。包在 Mooncakes 上架后，在调用方模块中运行 `moon add LP-XXX/moonmo` 即可添加依赖。使用本地源码时，将本仓库的根模块加入 Moon 工作区，在调用模块的 `moon.mod` 声明 `import { "LP-XXX/moonmo@0.1.0" }`。两种方式都需在调用包的 `moon.pkg` 声明 `import { "LP-XXX/moonmo" }`。以下函数接受调用方提供的法语 MO 字节：
 
 ```moonbit
 fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
@@ -107,7 +107,7 @@ fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
 }
 ```
 
-传入 `fixtures/mo/fr_le.mo` 会得到 `Ouvrir la carte`。运行环境能读文件时也可使用 `LP-XXX/moonmo/fs` 的 `load_catalog_from_file(path)`。Wasm 演示在构建时嵌入同一批 MO 字节。[演示源码](examples/demo/main.mbt)
+传入 `fixtures/mo/fr_le.mo` 会得到 `Ouvrir la carte`。运行环境能读文件时也可使用 `LP-XXX/moonmo/fs` 的 `load_catalog_from_file(path)`。Wasm 演示在构建时嵌入同一批 MO 字节。[演示源码](https://github.com/LP-XXX/moonmo/blob/main/examples/demo/main.mbt)
 
 | 入口 | 调用约定 |
 | --- | --- |
@@ -134,11 +134,11 @@ moon run --target wasm-gc examples/todo
 moon run --target native examples/todo -- fr "Relire le texte" --done "Créer le fichier"
 ```
 
-三种目标都支持相同参数，`--target` 可选 `native`、`wasm` 或 `wasm-gc`。修改示例译文后，可在仓库根目录用 GNU msgfmt 重新生成相应目录，例如 `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`。[应用源码](examples/todo/main.mbt)
+三种目标都支持相同参数，`--target` 可选 `native`、`wasm` 或 `wasm-gc`。修改示例译文后，可在仓库根目录用 GNU msgfmt 重新生成相应目录，例如 `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`。[应用源码](https://github.com/LP-XXX/moonmo/blob/main/examples/todo/main.mbt)
 
 ### 三语足球计分牌
 
-运行下面的命令，同一场 2 比 1 的比赛会依次显示英语、法语、捷克语的比分与胜负。要自行计分，在命令后加上 `-- cs home away away`，每个队名代表该队的一粒进球。只传语言时从 0 比 0 开始。[应用源码](examples/scoreboard/main.mbt)
+运行下面的命令，同一场 2 比 1 的比赛会依次显示英语、法语、捷克语的比分与胜负。要自行计分，在命令后加上 `-- cs home away away`，每个队名代表该队的一粒进球。只传语言时从 0 比 0 开始。[应用源码](https://github.com/LP-XXX/moonmo/blob/main/examples/scoreboard/main.mbt)
 
 ```sh
 moon run --target wasm-gc examples/scoreboard
@@ -146,7 +146,7 @@ moon run --target wasm-gc examples/scoreboard
 
 ### 三语时长换算器
 
-把分钟换算成小时和分钟。默认将 125 分钟依次用英语、中文和法语显示，两个单位各自按数量选取译文。加上 `-- fr 61` 可看到 `Durée · 1 heure · 1 minute`。可选语言为 `en`、`zh`、`fr`，分钟数接受十进制无符号 64 位整数，同一命令支持三个目标。[应用源码](examples/duration/main.mbt)
+把分钟换算成小时和分钟。默认将 125 分钟依次用英语、中文和法语显示，两个单位各自按数量选取译文。加上 `-- fr 61` 可看到 `Durée · 1 heure · 1 minute`。可选语言为 `en`、`zh`、`fr`，分钟数接受十进制无符号 64 位整数，同一命令支持三个目标。[应用源码](https://github.com/LP-XXX/moonmo/blob/main/examples/duration/main.mbt)
 
 ```sh
 moon run --target wasm-gc examples/duration
@@ -190,9 +190,9 @@ flowchart LR
 | 缺失与空译文 | GNU 编译时省略的键、显式空值、空复数槽、元数据键及源文回退 |
 | 编码 | UTF-8 多语种、未声明编码时的 ASCII 边界、非法 UTF-8；超过 16 MiB 的目录含 4,096 条消息，每条的复数槽有 1,024 个灯笼 Emoji |
 | 异常与边界 | 损坏头、偏移、终止符、排序、字符集、规则和槽位的精确错误；折行元数据、UInt64 上界与有符号适配计数边界 |
-| 多目标一致 | native、wasm、wasm-gc 和 Node JS 各通过 107/107 项；Native 与 wasm-gc 的完整 JSON 均为 1,752,624 字节，逐字节相同 |
+| 多目标一致 | native、wasm、wasm-gc 和 Node JS 各通过 107/107 项；Native 与 wasm-gc 的完整 JSON 均为 1,751,652 字节，逐字节相同 |
 
-实时差分覆盖 140 个夹具，每个目标检查 17,646 行，其中 17,612 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。四个目标各为 0 差异。四目标 MoonBit 测试也逐条核对全部 17,646 行。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
+实时差分覆盖 140 个夹具，每个目标检查 17,646 行，其中 17,612 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。四个目标各为 0 差异。四目标 MoonBit 测试也逐条核对全部 17,646 行。[夹具及矩阵入口](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
 
 轮 6 未重跑模糊与变异组。轮 5 归档实测中，固定种子 `20261203` 生成 3,000 个随机目录，native、wasm、wasm-gc 各与 Python 对照 111,772 条查询。另有 96,000 个随机变异体和 286,720 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。
 

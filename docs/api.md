@@ -1,6 +1,6 @@
 # moonmo API
 
-本页对应 SPEC v1.1 第 3、4 节。应用通常只需导入根包 `LP-XXX/moonmo`。目录构建接收调用方提供的 `Bytes`，查询在内存中完成。核心支持 native、wasm 和 wasm-gc。[冻结规格](../SPEC.md)
+本页对应 SPEC v1.1 第 3、4 节。应用通常只需导入根包 `LP-XXX/moonmo`。目录构建接收调用方提供的 `Bytes`，查询在内存中完成。核心支持 native、wasm、wasm-gc 及 Node.js 24 上的 JS 后端。[冻结规格](../SPEC.md)
 
 ## 构建目录与读取元数据
 
@@ -48,6 +48,6 @@ fn remaining(bytes : Bytes, n : UInt64) -> String raise @moonmo.GettextError {
 ## 可选适配包
 
 - `LP-XXX/moonmo/fs` 提供 `load_catalog_from_file(path : String) -> Catalog raise FsLoadError`，用于具备文件系统的宿主。读取失败返回带路径和原因的 `IoError`，目录校验失败返回包装 `GettextError` 的 `CatalogError`。
-- `LP-XXX/moonmo/adapters/moonpug` 提供 `make_translator(catalog : Catalog)` 和 `make_switchable_translator(active : Ref[Catalog])`。两者都返回 `(String, String?, Int32?) -> String?`，参数依次为消息、上下文、数量。固定版本捕获传入目录，可切换版本每次查询读取 `active.val`。缺失、负数或严格查询错误返回 `None`，由模板回退。命中空译文返回 `Some("")`。[模板接入示例](../examples/demo/main.mbt)
+- `LP-XXX/moonmo/adapters/moonpug` 提供 `make_translator(catalog : Catalog)` 和 `make_switchable_translator(active : Ref[Catalog])`。两者都返回 `(String, String?, Int32?) -> String?`，参数依次为消息、上下文、数量。固定版本捕获传入目录，可切换版本每次查询读取 `active.val`。缺失、负数或严格查询错误返回 `None`，由模板回退。命中空译文返回 `Some("")`。[模板接入示例](https://github.com/LP-XXX/moonmo/blob/main/examples/demo/main.mbt)
 
 在独立消费者中，可通过 Moon 工作区引入根模块和适配器。固定目录与运行时切换的完整配置、模板断言及只读检出办法见[外部 moonpug 消费验收](submission-check.md#3-外部-moonpug-消费验收)。

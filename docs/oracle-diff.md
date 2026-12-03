@@ -1,6 +1,6 @@
 # GNUTranslations differential report
 
-Run `python scripts/oracle_diff.py --check` from the checkout. The default checks native and wasm-gc; add `--target wasm` to check plain Wasm separately. Without `--check`, the script regenerates [golden.json](../fixtures/oracle/golden.json). The MoonBit test also checks the committed values with no Python process.
+Run `python scripts/oracle_diff.py --check` from the checkout. The default checks native and wasm-gc; add `--target wasm` to check plain Wasm separately. Without `--check`, the script regenerates [golden.json](https://github.com/LP-XXX/moonmo/blob/main/fixtures/oracle/golden.json). The MoonBit test also checks the committed values with no Python process.
 
 Local sample (Windows x64, Python 3.13.5):
 
@@ -12,22 +12,22 @@ wasm-gc: 17646 rows, 0 diffs
 ORACLE DIFF: PASS (0 diffs)
 ```
 
-The input set contains 108 GNU msgfmt catalogs (36 PO files for 29 languages, each in three layouts), two explicit-empty synthetic catalogs, and 30 defensive fixtures. The common rows exercise load success, the four lookup APIs, raw and structured metadata, missing keys, and empty translations. The original SPEC §6.1 counts remain in place. The first six additions each cover 27 boundary counts. The eight cat PO files each cover 44 counts, contributing 4,560 new Oracle rows across three layouts. The eight book catalogs add another 4,560 rows (570 per language), with 44 counts each including all plural slots. The nine day catalogs add 5,538 Python rows per target. Five cover 44 counts each, es/it/pt cover 47 each and br covers 69. All four million-sensitive rules exercise 999,999, 1,000,000 and 1,000,001. [Fixture and rule provenance](../fixtures/README.md) Every runtime result is computed from the MO bytes. The checker regenerates Python's answers in memory and compares the ordered rows against both the committed golden file and each target's output.
+The input set contains 108 GNU msgfmt catalogs (36 PO files for 29 languages, each in three layouts), two explicit-empty synthetic catalogs, and 30 defensive fixtures. The common rows exercise load success, the four lookup APIs, raw and structured metadata, missing keys, and empty translations. The original SPEC §6.1 counts remain in place. The first six additions each cover 27 boundary counts. The eight cat PO files each cover 44 counts, contributing 4,560 new Oracle rows across three layouts. The eight book catalogs add another 4,560 rows (570 per language), with 44 counts each including all plural slots. The nine day catalogs add 5,538 Python rows per target. Five cover 44 counts each, es/it/pt cover 47 each and br covers 69. All four million-sensitive rules exercise 999,999, 1,000,000 and 1,000,001. [Fixture and rule provenance](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md) Every runtime result is computed from the MO bytes. The checker regenerates Python's answers in memory and compares the ordered rows against both the committed golden file and each target's output.
 
-The 34 policy rows cover 26 load-time rejections plus two checked queries for each of four query-time error fixtures. For these rows, `python` records the observed GNUTranslations outcome and `value` records the required moonmo outcome. For example, Python loads the unsorted catalog, while moonmo must reject it. The missing-form checked query must report `PluralFormOutOfRange`; Python's convenience lookup returns the source plural. The [malformed fixture tests](../fixtures/malformed/malformed_test.mbt) verify the precise error variants and fields.
+The 34 policy rows cover 26 load-time rejections plus two checked queries for each of four query-time error fixtures. For these rows, `python` records the observed GNUTranslations outcome and `value` records the required moonmo outcome. For example, Python loads the unsorted catalog, while moonmo must reject it. The missing-form checked query must report `PluralFormOutOfRange`; Python's convenience lookup returns the source plural. The [malformed fixture tests](https://github.com/LP-XXX/moonmo/blob/main/fixtures/malformed/malformed_test.mbt) verify the precise error variants and fields.
 
 ## Native and wasm-gc byte comparison
 
 Run `python scripts/compare_targets.py`. Each backend writes its own UTF-8 JSON file from the same ordered queries. The script compares the raw files before decoding and reports the first differing byte offset or a length mismatch. The native CI job runs this gate after its Oracle check.
 
 ```text
-NATIVE == WASM: PASS (0 diffs), 17646 rows, 1752624 bytes
-SHA-256 b6205701e8ac1cff6a3daad5617ec386c3759c14d49a13d1fa54cc9834c74250
+NATIVE == WASM: PASS (0 diffs), 17646 rows, 1751652 bytes
+SHA-256 4dcb91f4178e72e420c9ee078f8de44345a73aab85ef45d49bbe149f706ec64d
 ```
 
 ## Seeded catalogs and byte mutations
 
-From the checkout, run both scripts with Python 3 and Moon on PATH. The defaults run native, wasm-gc and wasm. Both commands used seed 20261203 on Windows x64 with Python 3.13.5.
+From the checkout, run both scripts with Python 3 and Moon on PATH. The defaults run native, wasm-gc and wasm. The archived runs used the fixture bytes at `fb030f6` and seed 20261203 on Windows x64 with Python 3.13.5.
 
 ```sh
 python scripts/fuzz_catalogs.py --seed 20261203 --catalogs 3000

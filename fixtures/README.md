@@ -1,6 +1,6 @@
 # moonmo fixtures
 
-All messages and translations here were written for moonmo and are licensed under [Apache-2.0](../LICENSE). Catalog comments and `Project-Id-Version` fields record the project name at the time the original fixtures were created.
+All messages and translations here were written for moonmo and are licensed under [Apache-2.0](../LICENSE). The GNU catalogs identify this project as `moonmo 0.1.0`. Historical byte-level and mutation results use the catalog headers at their recorded commits.
 
 The five original PO files cover English, Chinese, French, Russian and Polish. Each contains a UTF-8 message with an emoji, two meanings of “Open”, plain and contextual plurals, and an untranslated key. GNU msgfmt omits that untranslated key from its MO output.
 

@@ -2,7 +2,7 @@
 
 moonmo's checked-in PO and MO fixtures are original project test data
 licensed under [Apache-2.0](LICENSE). Their sources and build procedure are
-listed in the [fixture README](fixtures/README.md).
+listed in the [fixture README](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md).
 
 ## MoonBit documentation review
 

@@ -16,7 +16,7 @@ moonmo 是一个**零外部依赖、纯 MoonBit 实现、输入仅为 `Bytes`** 
 
 ### 1.2 核心立项依据
 
-1. **真实生态下游需求**：`moonbitstack/moonpug` 已预留翻译回调接口 `translate: ((String, String?, Int32?) -> String?)?`，缺少纯 MoonBit 的标准 gettext 运行时承接。
+1. **真实生态下游需求**：`moonbitstack/moonpug` 已预留翻译回调接口 `translate: ((String, String?, Int32?) -> String?)?`。moonmo 为该接口提供纯 MoonBit 的 GNU MO 适配器。同类实现 `YanFangNie/moongettext` 0.1.1 已用于[互操作对照](https://github.com/LP-XXX/moonmo/blob/main/interop/README.md)。
 2. **真实翻译资产生态**：MoonBit 官方文档仓库 `moonbitlang/moonbit-docs` 采用 Sphinx gettext（`.pot`/`.po`/`.mo`）工作流。
 3. **强 Oracle 闭环验证**：以 GNU `msgfmt` 生成标准双字节序 `.mo` 夹具，以 Python 标准库 `gettext.GNUTranslations` 逐条对照输出，可实现高置信度自动化差分测试。
 

@@ -1,6 +1,6 @@
 ///|
 test "GNU little-endian, big-endian and hashless catalogs answer identically" {
-  let header = "Project-Id-Version: MoonGettext 0.1\nLanguage: fr\nMIME-Version: 1.0\n" +
+  let header = "Project-Id-Version: moonmo 0.1.0\nLanguage: fr\nMIME-Version: 1.0\n" +
     "Content-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n" +
     "Plural-Forms: nplurals=2; plural=(n > 1);\n"
   for bytes in [fr_le, fr_be, fr_nohash] {

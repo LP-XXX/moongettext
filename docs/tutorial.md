@@ -27,7 +27,7 @@ msgfmt --endianness=little -o examples/lookup/lesson/locale/fr.mo examples/looku
 
 ## 2. 加载 MO 并查询普通译文
 
-创建一个 Native 可执行包。`load_catalog_from_file` 读入字节并调用核心的 `Catalog::from_bytes`。练习对已知文件使用 `try!`，应用若接收用户提供的文件，可以像查词示例一样捕获加载错误。所有运行命令的当前目录都是仓库根目录。[查词示例](../examples/lookup/main.mbt)
+创建一个 Native 可执行包。`load_catalog_from_file` 读入字节并调用核心的 `Catalog::from_bytes`。练习对已知文件使用 `try!`，应用若接收用户提供的文件，可以像查词示例一样捕获加载错误。所有运行命令的当前目录都是仓库根目录。[查词示例](https://github.com/LP-XXX/moonmo/blob/main/examples/lookup/main.mbt)
 
 ```bash
 cat > examples/lookup/lesson/moon.pkg <<'EOF'

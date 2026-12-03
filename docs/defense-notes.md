@@ -22,7 +22,7 @@
 
 “看 `Untranslated`。原 PO 里有它，但 GNU msgfmt 省掉了未翻译项，所以严格查询得到 `None`，界面显示源文。再看 `blank`。合成 MO 的原文表里有这个键，译文长度为零，所以结果是 `Some("")`，界面保留空白。复数译文中两个相邻的 NUL 也能保留一个空槽。”
 
-拿 `Open` 做对照。菜单动作译为 `Ouvrir la carte`，状态译为 `Carte ouverte`。两个键的上下文前缀不同。查不到时，`pgettext` 只显示源文；复数源文按数量是否等于 1 选单复数。另一个特殊键是空消息 ID，它对应原始元数据头。[查询测试](../fixtures/queries_test.mbt) · [显式空译文夹具](../fixtures/README.md)
+拿 `Open` 做对照。菜单动作译为 `Ouvrir la carte`，状态译为 `Carte ouverte`。两个键的上下文前缀不同。查不到时，`pgettext` 只显示源文；复数源文按数量是否等于 1 选单复数。另一个特殊键是空消息 ID，它对应原始元数据头。[查询测试](https://github.com/LP-XXX/moonmo/blob/main/fixtures/queries_test.mbt) · [显式空译文夹具](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md)
 
 ## 第三步：为什么同一个 21 得到两个索引
 
@@ -34,12 +34,12 @@
 
 ## 第四步：模板切换语言时做了什么
 
-“我们只编译一次模板。回调闭包读取当前的 Catalog 引用，切换引用后重新渲染，英语和俄语各自选择对应的复数槽。moonpug 给的数量是可选 Int32，我们先判断负数；负数返回 None，模板自行按源文渲染。这个判断放在转为 UInt64 之前。” [适配器](../adapters/moonpug/adapter.mbt) · [模板测试](../adapters/moonpug/adapter_test.mbt)
+“我们只编译一次模板。回调闭包读取当前的 Catalog 引用，切换引用后重新渲染，英语和俄语各自选择对应的复数槽。moonpug 给的数量是可选 Int32，我们先判断负数；负数返回 None，模板自行按源文渲染。这个判断放在转为 UInt64 之前。” [适配器](https://github.com/LP-XXX/moonmo/blob/main/adapters/moonpug/adapter.mbt) · [模板测试](https://github.com/LP-XXX/moonmo/blob/main/adapters/moonpug/adapter_test.mbt)
 
 ## 最后两步：两份一样的输出，怎样判断它们也算对了
 
-“Native 和 wasm-gc 各自读取同一批 MO，按固定顺序执行同一份查询清单，写 UTF-8 JSON。脚本直接比较两个文件的字节。接下来三个目标各跑 70 项测试，其中一项重新计算全部黄金行，逐条核对结果值。”
+“Native 和 wasm-gc 各自读取同一批 MO，按固定顺序执行同一份查询清单，写 UTF-8 JSON。脚本直接比较两个文件的字节。接下来三个目标各跑 107 项测试，其中一项重新计算全部黄金行，逐条核对结果值。”
 
-“实时 Oracle 又多走一步。输入由 GNU msgfmt 和指定的合成夹具提供，Python GNUTranslations 独立产生普通语义期望。每个目标的 7,548 行中，7,514 行按 Python 判定，34 行按 SPEC 判定更严格的加载或查询行为。举例说，乱序表会破坏二分查找的前提，moonmo 必须拒绝它。这 34 行的 Python 实际表现也记在黄金文件里。现场没有 Python 时，仍可展示入库断言和字节比较。”
+“实时 Oracle 又多走一步。输入由 GNU msgfmt 和指定的合成夹具提供，Python GNUTranslations 独立产生普通语义期望。每个目标的 17,646 行中，17,612 行按 Python 判定，34 行按 SPEC 判定更严格的加载或查询行为。举例说，乱序表会破坏二分查找的前提，moonmo 必须拒绝它。这 34 行的 Python 实际表现也记在黄金文件里。现场没有 Python 时，仍可展示入库断言和字节比较。”
 
-若评委追问 GNU 和 Python 的差异，可举非标准公式让 `plural(1) != 0` 的例子。普通 `gettext` 查一个复数键时，本项目优先选 Python 的 `plural(1)`，索引无效或槽缺失时再尝试槽 0。GNU libintl 的普通查询直接取第一槽。[黄金数据及方法](oracle-diff.md) · [严格错误测试](../fixtures/query_errors_test.mbt)
+若评委追问 GNU 和 Python 的差异，可举非标准公式让 `plural(1) != 0` 的例子。普通 `gettext` 查一个复数键时，本项目优先选 Python 的 `plural(1)`，索引无效或槽缺失时再尝试槽 0。GNU libintl 的普通查询直接取第一槽。[黄金数据及方法](oracle-diff.md) · [严格错误测试](https://github.com/LP-XXX/moonmo/blob/main/fixtures/query_errors_test.mbt)

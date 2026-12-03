@@ -4,17 +4,17 @@
 
 [中文版](README.md)
 
-moonmo is an independent implementation of the GNU gettext runtime in pure MoonBit. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate packages handle file loading and connect catalogs to moonpug.
+moonmo is an independent implementation of the GNU gettext runtime in pure MoonBit. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate modules handle file loading and connect catalogs to moonpug. The interoperability suite compares moonmo with `YanFangNie/moongettext` 0.1.1 and Python GNUTranslations. [Interoperability results](https://github.com/LP-XXX/moonmo/blob/main/interop/README.md)
 
 The JS backend supports the root, `mo`, `plural`, `fs` and `adapters/moonpug` public packages on Node.js 24. [JS verification and scope](docs/polish6-js.md)
 
 ## Judging verification entry
 
-Submission CODE_SHA is `0056b627e4c9828c79dff291a16f2212df0377cf`. From an empty directory, clone the local repository containing the four round 6 commits. This checkout was timed with the installed Moon toolchain and populated registry cache. The five commands took 8.4193 s.
+The round 6 judging CODE_SHA is `0056b627e4c9828c79dff291a16f2212df0377cf`. Run from a repository containing that commit, with `moonmo-eval` available as a new sibling directory. The round 6 five-step run took 8.4193 s with the toolchain installed and registry cache populated.
 
 ```text
-git clone "C:/Users/Administrator/moongettext" "moonmo-eval"
-cd "moonmo-eval"
+git clone "." "../moonmo-eval"
+cd "../moonmo-eval"
 git checkout 0056b62
 moon version --all
 moon run --target wasm-gc "examples/scoreboard"
@@ -56,12 +56,12 @@ Each of the four targets passed 107/107 tests. All four warning checks and the f
 ### December 2026 season changes
 
 - Implemented the pure MoonBit revision 0.0 reader for both byte orders, the plural evaluator, and missing, empty and translated lookup semantics. The file adapter and two moonpug callbacks support fixed and switchable catalogs. [b2014f1](https://github.com/LP-XXX/moonmo/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
-- Covered 29 languages, 36 PO files and 140 fixtures across three GNU layouts. Each target matched 17,612 Python results and 34 SPEC policy cases with zero differences. [83655e8](https://github.com/LP-XXX/moonmo/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
+- Covered 29 languages, 36 PO files and 108 GNU catalogs in three layouts and 32 synthetic fixtures. Each target matched 17,612 Python results and 34 SPEC policy cases with zero differences. [83655e8](https://github.com/LP-XXX/moonmo/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
 - Seed 20261203 produced 3,000 catalogs and 111,772 query comparisons. The 96,000 random and 286,720 fixture mutations (382,720 total) agreed on all three targets with zero panics. [bfdd411](https://github.com/LP-XXX/moonmo/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
 - Optimized ordinary lookup and measured 100,000 messages. Round 4 construction medians were 143.11 / 133.86 / 89.23 ms and singular hits took 1,039.48 / 869.96 / 812.14 ns/query (native / wasm / wasm-gc). [710abfa](https://github.com/LP-XXX/moonmo/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moonmo/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
 - Delivered three trilingual apps and the demo tools, bilingual READMEs, tutorial, API reference and contribution guide. All three targets passed 105/105. [4571719](https://github.com/LP-XXX/moonmo/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
 
-[Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Fixture provenance](fixtures/README.md)
+[Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Fixture provenance](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md)
 
 ### Six-step verification script
 
@@ -98,7 +98,7 @@ Project guides are in Chinese. [Judging record](docs/submission-check.md) · [Tu
 
 Follow a two-message catalog through loading, plural queries, language switching and fallback. [Step-by-step tutorial (Chinese)](docs/tutorial.md)
 
-Run `moon run --target wasm-gc examples/demo` for the demonstration. Once the package is available on Mooncakes, run `moon add LP-XXX/moonmo` from the caller's module. To use local source, include this repository's root module in your Moon workspace and add `import { "LP-XXX/moonmo@0.1.0" }` to the caller's `moon.mod`. With either setup, add `import { "LP-XXX/moonmo" }` to its `moon.pkg`. This function takes the bytes of a French catalog.
+The root module archive contains the root package, `mo` and `plural`. The file and moonpug adapters each have their own module manifest. The examples and fixtures run from a source checkout. Run `moon run --target wasm-gc examples/demo` there for the demonstration. Once the package is available on Mooncakes, run `moon add LP-XXX/moonmo` from the caller's module. To use local source, include this repository's root module in your Moon workspace and add `import { "LP-XXX/moonmo@0.1.0" }` to the caller's `moon.mod`. With either setup, add `import { "LP-XXX/moonmo" }` to its `moon.pkg`. This function takes the bytes of a French catalog.
 
 ```moonbit
 fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
@@ -107,7 +107,7 @@ fn menu_label(bytes : Bytes) -> String raise @moonmo.GettextError {
 }
 ```
 
-With `fixtures/mo/fr_le.mo` the result is `Ouvrir la carte`. On a target with filesystem access, `LP-XXX/moonmo/fs` also provides `load_catalog_from_file(path)`. The Wasm demo embeds its MO bytes at build time. [Demo source](examples/demo/main.mbt)
+With `fixtures/mo/fr_le.mo` the result is `Ouvrir la carte`. On a target with filesystem access, `LP-XXX/moonmo/fs` also provides `load_catalog_from_file(path)`. The Wasm demo embeds its MO bytes at build time. [Demo source](https://github.com/LP-XXX/moonmo/blob/main/examples/demo/main.mbt)
 
 | API | Behavior |
 | --- | --- |
@@ -134,11 +134,11 @@ Choose `en`, `zh` or `fr` to supply your own tasks. Tasks after `--done` are com
 moon run --target native examples/todo -- fr "Relire le texte" --done "Créer le fichier"
 ```
 
-The same arguments work on `native`, `wasm` and `wasm-gc`. After editing a translation, regenerate its MO from the repository root, for example with `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`. [Checklist source](examples/todo/main.mbt)
+The same arguments work on `native`, `wasm` and `wasm-gc`. After editing a translation, regenerate its MO from the repository root, for example with `msgfmt --endianness=little -o examples/todo/locale/fr.mo examples/todo/locale/fr.po`. [Checklist source](https://github.com/LP-XXX/moonmo/blob/main/examples/todo/main.mbt)
 
 ### Trilingual football scoreboard
 
-Display a 2–1 match in English, French and Czech, including goal counts and the result. Append `-- cs home away away` to score your own match. Each team name records one goal for that team. A language argument alone starts at 0–0. [Scoreboard source](examples/scoreboard/main.mbt)
+Display a 2–1 match in English, French and Czech, including goal counts and the result. Append `-- cs home away away` to score your own match. Each team name records one goal for that team. A language argument alone starts at 0–0. [Scoreboard source](https://github.com/LP-XXX/moonmo/blob/main/examples/scoreboard/main.mbt)
 
 ```sh
 moon run --target wasm-gc examples/scoreboard
@@ -146,7 +146,7 @@ moon run --target wasm-gc examples/scoreboard
 
 ### Trilingual duration converter
 
-Convert minutes into hours and remaining minutes. The default displays 125 minutes in English, Chinese and French, selecting a plural form independently for each unit. Append `-- fr 61` to print `Durée · 1 heure · 1 minute`. Choose `en`, `zh` or `fr` and a nonnegative decimal minute count up to the UInt64 maximum. The same arguments work on all three targets. [Converter source](examples/duration/main.mbt)
+Convert minutes into hours and remaining minutes. The default displays 125 minutes in English, Chinese and French, selecting a plural form independently for each unit. Append `-- fr 61` to print `Durée · 1 heure · 1 minute`. Choose `en`, `zh` or `fr` and a nonnegative decimal minute count up to the UInt64 maximum. The same arguments work on all three targets. [Converter source](https://github.com/LP-XXX/moonmo/blob/main/examples/duration/main.mbt)
 
 ```sh
 moon run --target wasm-gc examples/duration
@@ -190,9 +190,9 @@ flowchart LR
 | Missing and empty | Keys omitted by GNU msgfmt, explicit empty values and plural slots, metadata and source fallback |
 | Encoding | Multilingual UTF-8, undeclared ASCII and invalid UTF-8. A catalog over 16 MiB contains 4,096 messages with 1,024 lantern emoji per plural slot |
 | Errors and boundaries | Typed header, offset, terminator, ordering, charset, rule and slot errors. Folded metadata, UInt64 maximum and signed adapter count limits |
-| Target parity | native, wasm, wasm-gc and Node JS pass 107/107 tests each. Native and wasm-gc produce identical 1,752,624-byte JSON files |
+| Target parity | native, wasm, wasm-gc and Node JS pass 107/107 tests each. Native and wasm-gc produce identical 1,751,652-byte JSON files |
 
-The live differential suite covers 140 fixtures and 17,646 rows per target. Python supplies 17,612 expected results and the SPEC defines 34 strict policy results. All four targets had zero differences. MoonBit tests also check all 17,646 committed rows. [Fixture matrix](fixtures/README.md) · [Differential report](docs/oracle-diff.md)
+The live differential suite covers 140 fixtures and 17,646 rows per target. Python supplies 17,612 expected results and the SPEC defines 34 strict policy results. All four targets had zero differences. MoonBit tests also check all 17,646 committed rows. [Fixture matrix](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md) · [Differential report](docs/oracle-diff.md)
 
 The round 5 fuzz and mutation results were archived on native, wasm and wasm-gc. In that run, seed `20261203` generated 3,000 random catalogs with 111,772 Python comparisons per target. Each of those three targets also processed 96,000 random mutations and 286,720 mutations of committed fixtures. The checks cover loading, rejection diagnostics and queries on accepted inputs. Reproduce with `python scripts/fuzz_catalogs.py` and `python scripts/mutate_fixtures.py`.
 

@@ -1,6 +1,6 @@
 # moonmo 评审验收记录
 
-当前本地参赛 CODE_SHA 为 `0056b627e4c9828c79dff291a16f2212df0377cf`。[轮 6 同 SHA 复验与五命令入口](polish6-baseline.md)
+轮 6 本地参赛 CODE_SHA 为 `0056b627e4c9828c79dff291a16f2212df0377cf`。[轮 6 同 SHA 复验与五命令入口](polish6-baseline.md)
 
 以下各节归档轮 5 的原始计时、提交数、旧代码基线和旧测试数。第 3 节另保存改名后可复用的独立消费者源码。
 
@@ -33,7 +33,7 @@ moonrun 0.1.20261126 (ccd306a 2026-11-26) ~\.moon\bin\moonrun.exe
 | 变异 | 96,000 个随机目录变异 + 286,720 个逐夹具变异，共 382,720 个。三目标接受与拒绝结果一致，0 panic |
 | 公共 API | 5 个包，共 22 个显式 `pub fn`（含方法），7 个 `pub struct`、4 个 `pub enum`、4 个 `pub suberror` |
 
-API 按已跟踪的非测试源文件统计，根包、`mo`、`plural`、`fs`、`adapters/moonpug` 分别有 13、1、5、1、2 个公开函数或方法。类型按 MoonBit 声明种类计数，派生及 trait 实现另计。[API 参考](api.md) · [夹具来源](../fixtures/README.md) · [差分与变异方法](oracle-diff.md) · [变更记录](../CHANGELOG.md)
+API 按已跟踪的非测试源文件统计，根包、`mo`、`plural`、`fs`、`adapters/moonpug` 分别有 13、1、5、1、2 个公开函数或方法。类型按 MoonBit 声明种类计数，派生及 trait 实现另计。[API 参考](api.md) · [夹具来源](https://github.com/LP-XXX/moonmo/blob/main/fixtures/README.md) · [差分与变异方法](oracle-diff.md) · [变更记录](../CHANGELOG.md)
 
 同一 100,000 条消息 MO，每个目标以 8 个新进程交错运行。每格依次列出 native / wasm / wasm-gc。轮 4 行抄录自固定提交的原始报告，用于追溯赛季结果；轮 5 行是本轮重新运行同一基准所得。耗时随宿主负载而变化。[基准方法与轮 4 记录](perf.md)
 
