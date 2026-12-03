@@ -2,22 +2,53 @@
 
 [English](README-en.md)
 
-MoonGettext 是纯 MoonBit 的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
+MoonGettext 是用纯 MoonBit 独立实现的 GNU gettext 运行时：给它一份编译好的 MO 字节，就能在 Native 与 Wasm 上查询普通译文、上下文译文和复数形式。
 
-## 五分钟验收路径
+## 评审验收入口
 
-在仓库根目录执行下面的命令。第一行从当前仓库克隆出独立工作副本，目标目录应当尚未存在。PowerShell 和 Bash 都可直接运行。
+固定参赛 CODE_SHA 为 [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)。实测 Moon/moonrun 0.1.20261126（ccd306a）、moonc v1.0.0-rc1+3c0520448。从空目录逐行运行，以下五条命令在本机耗时 3.3671 秒，含公开克隆与计分牌冷编译，本机已有注册表包缓存。
 
 ```sh
-git clone . ../moongettext-polish4-check
-cd ../moongettext-polish4-check
+git clone https://github.com/LP-XXX/moongettext.git moongettext-eval
+cd moongettext-eval
+git checkout fb030f6
+moon version --all
+moon run --target wasm-gc examples/scoreboard
+```
+
+按输出顺序逐字比对这六行：
+
+```text
+Home · 2 goals
+Away · 1 goal
+Domicile · 2 buts
+Extérieur · 1 but
+Domácí · 2 góly
+Hosté · 1 gól
+```
+
+```sh
 moon test --target native
 moon test --target wasm
 moon test --target wasm-gc
-moon run --target wasm-gc examples/todo
+moon check --deny-warn
+moon check --deny-warn --target native
+moon check --deny-warn --target wasm
+moon check --deny-warn --target wasm-gc
+moon fmt --check
 ```
 
-每个目标应显示 `Total tests: 105, passed: 105, failed: 0.`。示例依次显示英、中、法三份清单，剩余数量分别显示为 `2 tasks left`、`剩余 2 项任务`、`2 tâches restantes`。验收需要 Git、MoonBit 及 Native C 工具链，首次解析工作区依赖需可用注册表或现有包缓存。
+三目标测试各 105/105，四次警告检查与格式检查均退出 0。native 测试需 C 工具链。外部 moonpug 消费者每目标通过 16 条最终渲染断言，包含编译后切换目录。[完整验收记录](docs/submission-check.md)
+
+### 2026 年 12 月赛季实质变更
+
+- 实现纯 MoonBit 的 MO revision 0.0 双字节序读取、独立复数求值和未收录、显式空值、命中译文三路语义。文件适配器与两种 moonpug 回调支持加载文件、固定目录和切换目录。 [b2014f1](https://github.com/LP-XXX/moongettext/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
+- 覆盖 29 门语言、36 份 PO、140 个夹具和三种 GNU 布局。每目标 17,612 条 Python 对照和 34 条 SPEC 策略检查均为零差异。 [83655e8](https://github.com/LP-XXX/moongettext/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
+- 种子 20261203 产生 3,000 个目录、111,772 次查询对照。96,000 个随机变异与 286,720 个逐夹具变异合计 382,720 个，三目标结果一致，零 panic。 [bfdd411](https://github.com/LP-XXX/moongettext/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
+- 优化普通查询热点，并用 100,000 条消息比较三目标。轮 4 的 native / wasm / wasm-gc 构建中位数为 143.11 / 133.86 / 89.23 ms，单数命中为 1,039.48 / 869.96 / 812.14 ns/次。 [710abfa](https://github.com/LP-XXX/moongettext/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moongettext/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
+- 交付三个三语应用、演示工具、中英 README、教程、API 参考及贡献指南。三目标测试各 105/105。 [4571719](https://github.com/LP-XXX/moongettext/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
+
+[Apache-2.0 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md) · [夹具来源](fixtures/README.md)
 
 ### 六步验收脚本
 
@@ -48,7 +79,7 @@ bash scripts/verify_all.sh
 
 ## 文档索引
 
-[入门教程](docs/tutorial.md) · [API 参考](docs/api.md) · [贡献指南](CONTRIBUTING.md) · [冻结规格](SPEC.md)
+[评审验收记录](docs/submission-check.md) · [入门教程](docs/tutorial.md) · [API 参考](docs/api.md) · [贡献指南](CONTRIBUTING.md) · [冻结规格](SPEC.md)
 
 ## 快速开始与 API
 
@@ -154,7 +185,7 @@ flowchart LR
 
 ## 性能摘要
 
-同一份 100,000 条消息的 MO，每个后端各启动 8 个新进程。Native、wasm、wasm-gc 的构建耗时中位数依次为 **143.11、133.86、89.23 ms**，单数键命中查询依次为 **1,039.48、869.96、812.14 ns/次**。每次进程内采样包含 200,000 次该类查询。机器、计时范围、复现命令及历次测量见[性能记录](docs/perf.md)。
+轮 4 测量中，同一份 100,000 条消息的 MO，每个后端各启动 8 个新进程。Native、wasm、wasm-gc 的构建耗时中位数依次为 **143.11、133.86、89.23 ms**，单数键命中查询依次为 **1,039.48、869.96、812.14 ns/次**。每次进程内采样包含 200,000 次该类查询。机器、计时范围、复现命令及历次测量见[性能记录](docs/perf.md)。
 
 ## GNU 与 Python 语义
 

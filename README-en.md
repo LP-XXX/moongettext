@@ -2,22 +2,53 @@
 
 [中文版](README.md)
 
-MoonGettext is a pure MoonBit GNU gettext runtime. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate packages handle file loading and connect catalogs to moonpug.
+MoonGettext is an independent implementation of the GNU gettext runtime in pure MoonBit. Give it the bytes of a compiled MO catalog to look up ordinary, contextual and plural messages on Native or Wasm. The core uses only the MoonBit standard library. Separate packages handle file loading and connect catalogs to moonpug.
 
-## Five-minute acceptance check
+## Judging verification entry
 
-Run these commands from the repository root. The first command clones the current local commits into a new sibling directory. Choose a destination that does not already exist. The commands work in PowerShell and Bash.
+Submission CODE_SHA is [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae). Tested with Moon/moonrun 0.1.20261126 (ccd306a) and moonc v1.0.0-rc1+3c0520448. Start in an empty directory. The five commands took 3.3671 s here, including the public clone and cold scoreboard build, with the registry package cache populated.
 
 ```sh
-git clone . ../moongettext-polish4-check
-cd ../moongettext-polish4-check
+git clone https://github.com/LP-XXX/moongettext.git moongettext-eval
+cd moongettext-eval
+git checkout fb030f6
+moon version --all
+moon run --target wasm-gc examples/scoreboard
+```
+
+Compare these six lines in stdout, in display order:
+
+```text
+Home · 2 goals
+Away · 1 goal
+Domicile · 2 buts
+Extérieur · 1 but
+Domácí · 2 góly
+Hosté · 1 gól
+```
+
+```sh
 moon test --target native
 moon test --target wasm
 moon test --target wasm-gc
-moon run --target wasm-gc examples/todo
+moon check --deny-warn
+moon check --deny-warn --target native
+moon check --deny-warn --target wasm
+moon check --deny-warn --target wasm-gc
+moon fmt --check
 ```
 
-Each target should report `Total tests: 105, passed: 105, failed: 0.` The checklist shows `2 tasks left`, `剩余 2 项任务` and `2 tâches restantes`. You need Git, MoonBit and a C toolchain for Native. When resolving workspace dependencies for the first time, Moon needs registry access or a populated package cache.
+Each target passed 105/105 tests. All four warning checks and the formatting check exited 0. Native tests require a C toolchain. The external moonpug consumer passed 16 render assertions per target, including a catalog switch after compilation. [Full verification record](docs/submission-check.md)
+
+### December 2026 season changes
+
+- Implemented the pure MoonBit revision 0.0 reader for both byte orders, the plural evaluator, and missing, empty and translated lookup semantics. The file adapter and two moonpug callbacks support fixed and switchable catalogs. [b2014f1](https://github.com/LP-XXX/moongettext/commit/b2014f11a09f993b396ca12bcfac17df35042c66)
+- Covered 29 languages, 36 PO files and 140 fixtures across three GNU layouts. Each target matched 17,612 Python results and 34 SPEC policy cases with zero differences. [83655e8](https://github.com/LP-XXX/moongettext/commit/83655e8d4865f344503198bc2dce09dfff1c6ec7)
+- Seed 20261203 produced 3,000 catalogs and 111,772 query comparisons. The 96,000 random and 286,720 fixture mutations (382,720 total) agreed on all three targets with zero panics. [bfdd411](https://github.com/LP-XXX/moongettext/commit/bfdd41114d9330f3de6ef6b3e672516ddfe0053a)
+- Optimized ordinary lookup and measured 100,000 messages. Round 4 construction medians were 143.11 / 133.86 / 89.23 ms and singular hits took 1,039.48 / 869.96 / 812.14 ns/query (native / wasm / wasm-gc). [710abfa](https://github.com/LP-XXX/moongettext/commit/710abfa7a715da77418eed34165ac32b7cbaf79a) · [983c8e0](https://github.com/LP-XXX/moongettext/commit/983c8e0a30d502e8b2a3e58ebfd972bb98d0a340)
+- Delivered three trilingual apps and the demo tools, bilingual READMEs, tutorial, API reference and contribution guide. All three targets passed 105/105. [4571719](https://github.com/LP-XXX/moongettext/commit/45717197f904e3d960e782bb33f0459357ff5882) · [fb030f6](https://github.com/LP-XXX/moongettext/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
+
+[Apache-2.0 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Fixture provenance](fixtures/README.md)
 
 ### Six-step verification script
 
@@ -48,7 +79,7 @@ The last line begins with `SUMMARY: 6/6 steps PASS` on success. Without Python i
 
 ## Documentation
 
-Project guides are in Chinese. [Tutorial](docs/tutorial.md) · [API reference](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Frozen specification](SPEC.md)
+Project guides are in Chinese. [Judging record](docs/submission-check.md) · [Tutorial](docs/tutorial.md) · [API reference](docs/api.md) · [Contributing](CONTRIBUTING.md) · [Frozen specification](SPEC.md)
 
 ## Quick start and API
 
@@ -154,7 +185,7 @@ Seed `20261203` generates 3,000 random catalogs with 111,772 Python comparisons 
 
 ## Performance
 
-Eight fresh processes per backend loaded the same 100,000-message MO. Median construction took **143.11 ms on native, 133.86 ms on wasm and 89.23 ms on wasm-gc**. Median singular-key lookup took **1,039.48, 869.96 and 812.14 ns/query**, respectively, over 200,000 lookups per process. [Host, timing boundaries and reproduction command](docs/perf.md)
+In round 4, eight fresh processes per backend loaded the same 100,000-message MO. Median construction took **143.11 ms on native, 133.86 ms on wasm and 89.23 ms on wasm-gc**. Median singular-key lookup took **1,039.48, 869.96 and 812.14 ns/query**, respectively, over 200,000 lookups per process. [Host, timing boundaries and reproduction command](docs/perf.md)
 
 ## GNU and Python semantics
 
