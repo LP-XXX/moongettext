@@ -15,7 +15,13 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = "lp-xxx/moonmo"
 HEX = re.compile(r"(?<![\w])(?:[0-9a-f]{64}|[0-9a-f]{7,40})(?![\w])", re.I)
-GITHUB = re.compile(r"github\.com/([^/\s]+)/([^/\s]+)/(?:commit|blob|tree)/([0-9a-f]{7,40})(?![0-9a-z])", re.I)
+GITHUB = re.compile(r"github\.com/(?P<repo>[^/\s]+/[^/\s]+)/(?P<kind>commit|blob|tree)/(?P<oid>[0-9a-f]{7,40})(?![0-9a-z])", re.I)
+GITHUB_COMPARE = re.compile(
+    r"(?:\[([0-9a-f]{7,40})(?:…|\.\.\.)([0-9a-f]{7,40})\]\(\s*<?)?"
+    r"\bhttps?://github\.com/(?P<repo>[a-z0-9-]+/[a-z0-9_.-]+)/compare/(?P<range>[^\s?#<>()\]\"'`|]*)",
+    re.I,
+)
+COMPARE_RANGE = re.compile(r"([0-9a-f]{7,40})\.\.\.([0-9a-f]{7,40})", re.I)
 UUID = re.compile(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", re.I)
 INLINE_CODE = re.compile(r"(\x60+)(?!\x60).*?\1(?!\x60)")
 FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})(.*)$")
@@ -132,18 +138,41 @@ def check_links(docs, tracked, totals, failures):
                     failures.append({"file": name, "line": number, "target": target, "error": reason})
 
 
+def compare_revisions(line, name, number, failures):
+    """Classify endpoint occurrences and their matching external link labels."""
+    repos_by_offset = {}
+    for link in GITHUB_COMPARE.finditer(line):
+        endpoints = COMPARE_RANGE.fullmatch(link["range"])
+        if endpoints is None:
+            failures.append({"file": name, "line": number, "target": link[0],
+                             "error": "expected GitHub compare path with two hexadecimal commit references"})
+            continue
+        repo = link["repo"].lower()
+        for index in (1, 2):
+            repos_by_offset[link.start("range") + endpoints.start(index)] = repo
+        if repo != LOCAL and link[1] and all(endpoints[i].lower().startswith(link[i].lower()) for i in (1, 2)):
+            for index in (1, 2):
+                repos_by_offset[link.start(index)] = repo
+    return repos_by_offset
+
+
 def revision_audit(texts, counts, failures, details):
     oids = git("rev-list", "--objects", "--no-object-names", "HEAD")
     objects = dict(line.split() for line in git("cat-file", "--batch-check=%(objectname) %(objecttype)",
                                                  data=oids).decode().splitlines())
     ordered = sorted(objects)
-    external = {m[3].lower() for text in texts.values() for m in GITHUB.finditer(text)
-                if (m[1] + "/" + m[2]).lower() != LOCAL}
+    external = {m["oid"].lower() for text in texts.values() for m in GITHUB.finditer(text)
+                if m["repo"].lower() != LOCAL}
     refs = []
     for name, text in texts.items():
         for number, line in enumerate(text.splitlines(), 1):
             safe = UUID.sub("", line)
             tools = {m[1].lower() for m in TOOL_OID.finditer(safe)}
+            local_urls = [m for m in GITHUB.finditer(safe) if m["repo"].lower() == LOCAL]
+            commit_urls = compare_revisions(safe, name, number, failures)
+            for url in local_urls:
+                if url["kind"].lower() == "tree" and len(url["oid"]) == 40 and safe[url.end():].startswith("/"):
+                    commit_urls[url.start("oid")] = LOCAL
             for token in HEX.finditer(safe):
                 oid = token[0].lower()
                 label = safe[:token.start()]
@@ -152,11 +181,11 @@ def revision_audit(texts, counts, failures, details):
                 if len(oid) == 64:
                     counts["content_sha256_occurrences"] += 1
                     continue
-                if oid in external or oid in tools:
+                url_repo = commit_urls.get(token.start())
+                if (url_repo is not None and url_repo != LOCAL) or (url_repo is None and (oid in external or oid in tools)):
                     counts["external_revision_occurrences_unverified"] += 1
                     continue
-                on_local_url = any(g[3].lower() == oid and (g[1] + "/" + g[2]).lower() == LOCAL
-                                   for g in GITHUB.finditer(safe))
+                on_local_url = url_repo == LOCAL or any(g["oid"].lower() == oid for g in local_urls)
                 i = bisect.bisect_left(ordered, oid)
                 match = ordered[i] if i < len(ordered) and ordered[i].startswith(oid) else ""
                 ambiguous = bool(match and i + 1 < len(ordered) and ordered[i + 1].startswith(oid))
@@ -165,7 +194,7 @@ def revision_audit(texts, counts, failures, details):
                     continue
                 if not (name.lower().endswith(".md") or explicit or tree or on_local_url or match):
                     continue
-                wanted = "tree" if tree else "commit"
+                wanted = "tree" if tree and url_repo != LOCAL else "commit"
                 valid = bool(match and not ambiguous and objects[match] == wanted)
                 counts[f"local_{wanted}_occurrences"] += 1
                 counts[f"valid_local_{wanted}_occurrences"] += int(valid)
