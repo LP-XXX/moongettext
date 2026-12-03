@@ -13,3 +13,17 @@ Windows x64, Intel Core i9-13980HX, Moon 0.1.20261126, release-native. The deter
 The original ordinary lookup re-evaluated the same plural expression at n=1 for every plural hit. Construction now selects that translation once and stores a reference alongside the slots. The measured query cost fell by 30.2% on this workload. Checked count-dependent queries still evaluate the caller's count, and ordinary lookup keeps its slot-zero fallback. The index remains the sorted original table with binary search.
 
 Run `python scripts/benchmark.py` with Python and psutil to regenerate the MO and measure the current build in seven fresh processes. psutil is only used by the measurement script. Memory includes the runtime, input buffer, construction temporaries and query key arrays. Windows reports the process high-water mark sampled every 2 ms. On POSIX the script samples resident bytes, so it may miss brief peaks. Timings cover in-process lookups on one host and do not include CLI startup or file I/O.
+
+## Wasm on the same 100,000-message workload
+
+Measured on 2026-12-03 on Windows 11 x64 (10.0.26100), Intel Core i9-13980HX, Moon and moonrun 0.1.20261126 (ccd306a), moonc v1.0.0-rc1+3c0520448, Python 3.13.5 and psutil 5.9.0. Both release artifacts ran directly under moonrun. The benchmark reused the same 4,850,162-byte MO and the same MoonBit worker, key permutation, checksums and timing boundaries as the Native measurements above.
+
+| Median of eight fresh processes per target | wasm | wasm-gc |
+| --- | ---: | ---: |
+| Catalog construction (ms) | 111.4726 | 80.7428 |
+| gettext on singular key (ns/query) | 647.96 | 753.27 |
+| gettext on plural key (ns/query) | 715.49 | 712.88 |
+| Missing key, common prefix (ns/query) | 226.21 | 175.88 |
+| Process peak working set (MiB) | 63.14 | 199.65 |
+
+Run `python scripts/benchmark.py --target wasm --target wasm-gc --runs 8`. The script builds both workers before timing, reverses launch order each round and prints every run followed by medians. Each worker executes 200,000 queries of each kind. There is no separate warm-up. Runtime compilation and garbage collection can affect the timed intervals. The Windows peak includes the entire moonrun process and its runtime allocations. The Native table came from a separate session and measures a standalone process. These timings and memory figures apply to these hosts and tools. Individual construction times ranged from 108.75 to 188.08 ms for wasm and from 79.32 to 127.87 ms for wasm-gc.

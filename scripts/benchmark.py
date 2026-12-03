@@ -1,4 +1,5 @@
-"""Measure release-native Catalog with a temporary 100,000-message MO. Requires psutil."""
+"""Measure a release Catalog worker with a temporary 100,000-message MO. Requires psutil."""
+import argparse
 import json
 from pathlib import Path
 import statistics
@@ -22,8 +23,8 @@ def catalog():
     return image(rows)
 
 
-def measure(executable, path):
-    with subprocess.Popen([executable, path], stdout=subprocess.PIPE, text=True) as child:
+def measure(command, path):
+    with subprocess.Popen([*command, path], stdout=subprocess.PIPE, text=True) as child:
         proc = psutil.Process(child.pid)
         peak = 0
         while child.poll() is None:
@@ -41,19 +42,36 @@ def measure(executable, path):
     return results
 
 
-def main():
-    build = subprocess.run(["moon", "build", "--target", "native", "--release",
+def worker(target):
+    build = subprocess.run(["moon", "build", "--target", target, "--release",
                             "--output-json", "fs/benchmark"], cwd=ROOT,
                            stdout=subprocess.PIPE, text=True, check=True)
-    executable = json.loads(build.stdout)["path"]
+    artifact = json.loads(build.stdout)["path"]
+    return [artifact] if target == "native" else ["moonrun", artifact]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=("native", "wasm", "wasm-gc"), action="append",
+                        help="repeat to interleave targets; default: native")
+    parser.add_argument("--runs", type=int, default=7, help="fresh processes per target")
+    args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be positive")
+    targets = list(dict.fromkeys(args.target or ["native"]))
+    commands = {t: worker(t) for t in targets}
+    samples = {t: [] for t in targets}
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "benchmark.mo"
         path.write_bytes(catalog())
         print(f"{path.stat().st_size} input bytes; ns/lookup, ms/build, peak MiB")
-        runs = [measure(executable, path) for _ in range(7)]
-        for r in runs:
-            print(r)
-        print("medians", {k: statistics.median(r[k] for r in runs) for k in runs[0]})
+        for i in range(args.runs):
+            for target in targets if i % 2 == 0 else reversed(targets):
+                result = measure(commands[target], path)
+                samples[target].append(result)
+                print(target, i + 1, result, flush=True)
+        for target, runs in samples.items():
+            print(target, "medians", {k: statistics.median(r[k] for r in runs) for k in runs[0]})
 
 
 if __name__ == "__main__":
