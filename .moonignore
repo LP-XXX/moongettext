@@ -1,0 +1,16 @@
+# Root runtime module. Workspace members and validation assets live in Git.
+/*
+!/moon.mod
+!/moon.pkg
+!/*.mbt
+!/mo/
+!/plural/
+!/README.md
+!/README-en.md
+!/LICENSE
+!/THIRD_PARTY_NOTICES.md
+!/SPEC.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/docs/
+pkg.generated.mbti
