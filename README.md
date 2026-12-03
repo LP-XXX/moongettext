@@ -10,31 +10,40 @@ Node.js 24 下的 JS 后端正式支持五个公共包：根包、`mo`、`plural
 
 ## 评审验收入口
 
-固定参赛 CODE_SHA 为 [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)。实测 Moon/moonrun 0.1.20261126（ccd306a）、moonc v1.0.0-rc1+3c0520448。从空目录逐行运行，以下五条命令在本机耗时 3.3671 秒，含公开克隆与计分牌冷编译，本机已有注册表包缓存。
-
-```sh
-git clone https://github.com/LP-XXX/moonmo.git moonmo-eval
-cd moonmo-eval
-git checkout fb030f6
-moon version --all
-moon run --target wasm-gc examples/scoreboard
-```
-
-按输出顺序逐字比对这六行：
+本轮参赛 CODE_SHA 为 `0056b627e4c9828c79dff291a16f2212df0377cf`。从空目录克隆含本轮提交的本地仓库。实测使用已安装的 Moon 工具链及注册表缓存，以下五条命令耗时 8.4193 秒。
 
 ```text
+git clone "C:/Users/Administrator/moongettext" "moonmo-eval"
+cd "moonmo-eval"
+git checkout 0056b62
+moon version --all
+moon run --target wasm-gc "examples/scoreboard"
+```
+
+计分牌应输出以下 12 行非空文本，语种之间各有一个空行。
+
+```text
+Scoreboard
 Home · 2 goals
 Away · 1 goal
+Home wins
+
+Tableau des scores
 Domicile · 2 buts
 Extérieur · 1 but
+Victoire à domicile
+
+Výsledková tabule
 Domácí · 2 góly
 Hosté · 1 gól
+Domácí vítězí
 ```
 
 ```sh
 moon test --target native
 moon test --target wasm
 moon test --target wasm-gc
+moon test --target js
 moon check --deny-warn
 moon check --deny-warn --target native
 moon check --deny-warn --target wasm
@@ -42,7 +51,7 @@ moon check --deny-warn --target wasm-gc
 moon fmt --check
 ```
 
-三目标测试各 105/105，四次警告检查与格式检查均退出 0。native 测试需 C 工具链。外部 moonpug 消费者每目标通过 16 条最终渲染断言，包含编译后切换目录。[完整验收记录](docs/submission-check.md)
+四个目标测试各 107/107，四次警告检查与格式检查均退出 0。native 测试需 C 工具链。外部 moonpug 消费者在 native、wasm、wasm-gc 各通过 16 条最终渲染断言，包含编译后切换目录。[轮 6 验收记录](docs/polish6-baseline.md)
 
 ### 2026 年 12 月赛季实质变更
 
@@ -181,11 +190,11 @@ flowchart LR
 | 缺失与空译文 | GNU 编译时省略的键、显式空值、空复数槽、元数据键及源文回退 |
 | 编码 | UTF-8 多语种、未声明编码时的 ASCII 边界、非法 UTF-8；超过 16 MiB 的目录含 4,096 条消息，每条的复数槽有 1,024 个灯笼 Emoji |
 | 异常与边界 | 损坏头、偏移、终止符、排序、字符集、规则和槽位的精确错误；折行元数据、UInt64 上界与有符号适配计数边界 |
-| 多目标一致 | native、wasm、wasm-gc 各通过 105/105 项；Native 与 wasm-gc 的完整 JSON 均为 1,752,624 字节，逐字节相同 |
+| 多目标一致 | native、wasm、wasm-gc 和 Node JS 各通过 107/107 项；Native 与 wasm-gc 的完整 JSON 均为 1,752,624 字节，逐字节相同 |
 
-实时差分覆盖 140 个夹具，每个目标检查 17,646 行，其中 17,612 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。三个目标各为 0 差异。全部 17,646 行也由三目标 MoonBit 测试逐条核对。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
+实时差分覆盖 140 个夹具，每个目标检查 17,646 行，其中 17,612 行以 Python 为语义基准，34 行按 SPEC 的严格策略判定。四个目标各为 0 差异。四目标 MoonBit 测试也逐条核对全部 17,646 行。[夹具及矩阵入口](fixtures/README.md) · [差分方法与摘要](docs/oracle-diff.md)
 
-固定种子 `20261203` 生成 3,000 个随机目录，三个目标各与 Python 对照 111,772 条查询。另有 96,000 个随机变异体和 286,720 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。
+轮 6 未重跑模糊与变异组。轮 5 归档实测中，固定种子 `20261203` 生成 3,000 个随机目录，native、wasm、wasm-gc 各与 Python 对照 111,772 条查询。另有 96,000 个随机变异体和 286,720 个入库夹具变异体，各目标均通过加载、错误分类及成功加载后的查询一致性检查。可用 `python scripts/fuzz_catalogs.py` 和 `python scripts/mutate_fixtures.py` 复现。
 
 ## 性能摘要
 

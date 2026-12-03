@@ -2,13 +2,18 @@
 
 ## Unreleased
 
+### Polish round 6
+
+- Froze local CODE_SHA `0056b627e4c9828c79dff291a16f2212df0377cf`. All four target suites passed 107/107. The six interoperability cells and the seven external catalogs passed. [Verification record](docs/polish6-baseline.md)
+- Added Node.js 24 support for five public packages, precise malformed-input assertions, and a reproducible local judging entry.
+
 ### Project rename
 
 - LP-XXX/moongettext was renamed to LP-XXX/moonmo during the same hackathon season. The independent implementation is unchanged.
 
 ### Polish round 5
 
-- Pinned CODE_SHA [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae) and its toolchain in the [submission record](docs/submission-check.md). The bilingual READMEs now link the five season changes to their commits.
+- Pinned the round 5 historical CODE_SHA [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae) and its toolchain in the [submission record](docs/submission-check.md). The bilingual READMEs now link the five season changes to their commits.
 - Reran the 29-language, 36-PO, 140-fixture corpus. Each target passed 17,612 Python comparisons and 34 SPEC checks. Seed 20261203 produced 3,000 catalogs, 111,772 query comparisons and 382,720 mutations (96,000 + 286,720), with zero panics.
 - Rechecked the archived 100,000-message benchmark (native / wasm / wasm-gc): round 4 construction 143.11 / 133.86 / 89.23 ms and singular hits 1,039.48 / 869.96 / 812.14 ns/query. The submission record also gives the separately timed round 5 run.
 - Verified an external moonpug 0.2.1 consumer with 16 final render assertions per target. The pinned checkout remained byte-identical.

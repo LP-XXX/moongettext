@@ -10,31 +10,40 @@ The JS backend supports the root, `mo`, `plural`, `fs` and `adapters/moonpug` pu
 
 ## Judging verification entry
 
-Submission CODE_SHA is [fb030f6](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae). Tested with Moon/moonrun 0.1.20261126 (ccd306a) and moonc v1.0.0-rc1+3c0520448. Start in an empty directory. The five commands took 3.3671 s here, including the public clone and cold scoreboard build, with the registry package cache populated.
-
-```sh
-git clone https://github.com/LP-XXX/moonmo.git moonmo-eval
-cd moonmo-eval
-git checkout fb030f6
-moon version --all
-moon run --target wasm-gc examples/scoreboard
-```
-
-Compare these six lines in stdout, in display order:
+Submission CODE_SHA is `0056b627e4c9828c79dff291a16f2212df0377cf`. From an empty directory, clone the local repository containing the four round 6 commits. This checkout was timed with the installed Moon toolchain and populated registry cache. The five commands took 8.4193 s.
 
 ```text
+git clone "C:/Users/Administrator/moongettext" "moonmo-eval"
+cd "moonmo-eval"
+git checkout 0056b62
+moon version --all
+moon run --target wasm-gc "examples/scoreboard"
+```
+
+Expected stdout contains 12 nonempty lines with blank lines between languages.
+
+```text
+Scoreboard
 Home · 2 goals
 Away · 1 goal
+Home wins
+
+Tableau des scores
 Domicile · 2 buts
 Extérieur · 1 but
+Victoire à domicile
+
+Výsledková tabule
 Domácí · 2 góly
 Hosté · 1 gól
+Domácí vítězí
 ```
 
 ```sh
 moon test --target native
 moon test --target wasm
 moon test --target wasm-gc
+moon test --target js
 moon check --deny-warn
 moon check --deny-warn --target native
 moon check --deny-warn --target wasm
@@ -42,7 +51,7 @@ moon check --deny-warn --target wasm-gc
 moon fmt --check
 ```
 
-Each target passed 105/105 tests. All four warning checks and the formatting check exited 0. Native tests require a C toolchain. The external moonpug consumer passed 16 render assertions per target, including a catalog switch after compilation. [Full verification record](docs/submission-check.md)
+Each of the four targets passed 107/107 tests. All four warning checks and the formatting check exited 0. Native tests require a C toolchain. The external moonpug consumer passed 16 render assertions on each of native, wasm and wasm-gc, including a catalog switch after compilation. [Round 6 verification](docs/polish6-baseline.md)
 
 ### December 2026 season changes
 
@@ -181,11 +190,11 @@ flowchart LR
 | Missing and empty | Keys omitted by GNU msgfmt, explicit empty values and plural slots, metadata and source fallback |
 | Encoding | Multilingual UTF-8, undeclared ASCII and invalid UTF-8. A catalog over 16 MiB contains 4,096 messages with 1,024 lantern emoji per plural slot |
 | Errors and boundaries | Typed header, offset, terminator, ordering, charset, rule and slot errors. Folded metadata, UInt64 maximum and signed adapter count limits |
-| Target parity | native, wasm and wasm-gc pass 105/105 tests each. Native and wasm-gc produce identical 1,752,624-byte JSON files |
+| Target parity | native, wasm, wasm-gc and Node JS pass 107/107 tests each. Native and wasm-gc produce identical 1,752,624-byte JSON files |
 
-The live differential suite covers 140 fixtures and 17,646 rows per target. Python supplies 17,612 expected results and the SPEC defines 34 strict policy results. All three targets had zero differences. MoonBit tests also check all 17,646 committed rows. [Fixture matrix](fixtures/README.md) · [Differential report](docs/oracle-diff.md)
+The live differential suite covers 140 fixtures and 17,646 rows per target. Python supplies 17,612 expected results and the SPEC defines 34 strict policy results. All four targets had zero differences. MoonBit tests also check all 17,646 committed rows. [Fixture matrix](fixtures/README.md) · [Differential report](docs/oracle-diff.md)
 
-Seed `20261203` generates 3,000 random catalogs with 111,772 Python comparisons per target. Each target also processes 96,000 random mutations and 286,720 mutations of committed fixtures. The checks cover loading, rejection diagnostics and queries on accepted inputs. Reproduce with `python scripts/fuzz_catalogs.py` and `python scripts/mutate_fixtures.py`.
+The round 5 fuzz and mutation results were archived on native, wasm and wasm-gc. In that run, seed `20261203` generated 3,000 random catalogs with 111,772 Python comparisons per target. Each of those three targets also processed 96,000 random mutations and 286,720 mutations of committed fixtures. The checks cover loading, rejection diagnostics and queries on accepted inputs. Reproduce with `python scripts/fuzz_catalogs.py` and `python scripts/mutate_fixtures.py`.
 
 ## Performance
 

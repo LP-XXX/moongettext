@@ -1,10 +1,14 @@
 # moonmo 评审验收记录
 
+当前本地参赛 CODE_SHA 为 `0056b627e4c9828c79dff291a16f2212df0377cf`。[轮 6 同 SHA 复验与五命令入口](polish6-baseline.md)
+
+以下各节归档轮 5 的原始计时、提交数、旧代码基线和旧测试数。第 3 节另保存改名后可复用的独立消费者源码。
+
 ## 1. 固定参赛版本与工具链
 
 [公开仓库](https://github.com/LP-XXX/moonmo) · [Apache-2.0 许可证](../LICENSE) · [基线提交](https://github.com/LP-XXX/moonmo/commit/fb030f6c9a3059d5387b1d7fe502037ab168b7ae)
 
-CODE_SHA 为 `fb030f6c9a3059d5387b1d7fe502037ab168b7ae`（`fb030f6`）。本轮开始时 `git rev-parse HEAD` 与此值一致，`git status --short` 输出为空，`git rev-list --count HEAD` 输出 `45`。匿名查询公开仓库的 `refs/heads/main` 也得到同一对象。后续文档提交可从这份记录追溯到受测代码。
+轮 5 旧 CODE_SHA 为 `fb030f6c9a3059d5387b1d7fe502037ab168b7ae`（`fb030f6`）。本轮开始时 `git rev-parse HEAD` 与此值一致，`git status --short` 输出为空，`git rev-list --count HEAD` 输出 `45`。匿名查询公开仓库的 `refs/heads/main` 也得到同一对象。后续文档提交可从这份记录追溯到受测代码。
 
 实测环境为 Windows x64（`Microsoft Windows NT 10.0.26100.0`），Git 输出 `git version 2.53.0.windows.2`。以下是 `moon version --all` 的完整输出。
 
@@ -51,7 +55,7 @@ python scripts/benchmark.py --target native --target wasm --target wasm-gc --run
 
 受测 CODE_SHA 为 `fb030f6c9a3059d5387b1d7fe502037ab168b7ae`。当时的消费者工作区引入改名前对应的核心与适配器模块，从本机已有的 Moon 注册表包缓存解析 `moonbitstack/moonpug@0.2.1`。已检查实际解析的模块版本。模板测试只调用公开接口，私有接口调用数为 0。[Moon 工作区配置](https://docs.moonbitlang.com/en/latest/toolchain/moon/module.html#dependency-management)
 
-下面用改名后的模块路径复跑同一消费者测试。请从仓外空目录克隆已包含改名提交的仓库。若改名提交仍在本地，将克隆源换成本地仓库路径。`baseline` 是只读检出，`moonmo-dep` 是从该检出的 HEAD 原样导出的编译输入。复核固定 CODE_SHA 时，使用[改名前的原始步骤](https://github.com/LP-XXX/moonmo/blob/456b90d171687780fbc9e36d4ec64474efd674fb/docs/submission-check.md#3-外部-moonpug-消费验收)。
+下面用改名后的模块路径复跑同一消费者测试。请从仓外空目录克隆已包含改名提交的仓库。若改名提交仍在本地，将克隆源换成本地仓库路径。`baseline` 是只读检出，`moonmo-dep` 是从该检出的 HEAD 原样导出的编译输入。复核轮 5 旧 CODE_SHA 时，使用[改名前的原始步骤](https://github.com/LP-XXX/moonmo/blob/456b90d171687780fbc9e36d4ec64474efd674fb/docs/submission-check.md#3-外部-moonpug-消费验收)。
 
 ```sh
 git clone https://github.com/LP-XXX/moonmo.git baseline
